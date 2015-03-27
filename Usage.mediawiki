@@ -41,7 +41,7 @@ The rest is details.
  enableInterrupt- Enables interrupt on a selected Arduino pin.
 
  enableInterrupt(uint8_t pinNumber, void (*userFunction)(void), uint8_t mode);
-or
+ or
  enableInterrupt(uint8_t interruptDesignator, void (*userFunction)(void), uint8_t mode);
 
 The arguments are:
@@ -51,71 +51,75 @@ these are *not* strings, so when you use A0 for example, do not use quotes.
 * ''userFunction'' - The name of the function you want the interrupt to run. Do not
 use a pointer here, just give it the name of your function. See the example code
 in the Examples directory.
-* ''mode'' - What you want the interrupt to interrupt on. For Pin Change Interrupt
+* ''mode'' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt
 pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins,
 the modes supported are the same, plus LOW. For the Due board, the modes are the same
-as the External Interrupts, plus HIGH (check this!).
-** RISING - The signal went from "0", or zero volts, to "1", or 5 volts.
-** FALLING - The signal went from "1" to "0".
-** CHANGE - The signal either rose or fell.
-
-For External Interrupts, the same modes are supported plus the additional mode
-of LOW signal level.
-** LOW - The signal is at a low level for some time.
+as the External Interrupts, plus HIGH.
+** ''RISING'' - The signal went from "0", or zero volts, to "1", or 5 volts.
+** ''FALLING'' - The signal went from "1" to "0".
+** ''CHANGE'' - The signal either rose or fell.
+** ''HIGH'' - The signal is at a high level.
+** ''LOW'' - The signal is at a low level.
 
 Each pin supports only 1 function and 1 mode at a time.
-```
 
-*disableInterrupt*- Disables interrupt on a selected Arduino pin.  
+It is possible to change the user function after enabling the interrupt (if you
+want), by disabling the interrupt and enabling it with a different function.
 
-```C
-disableInterrupt(uint8_t pinNumber);
-or
-disableInterrupt(uint8_t interruptDesignator);
-```
+* ''disableInterrupt''- Disables interrupt on a selected Arduino pin. You can reenable the
+pin with the same or a different function and mode.
 
-* interruptDesignator: Essentially this is an Arduino pin, and if that's all you want to give
-the function, it will work just fine. Why is it called an "interruptDesignator", then? Because
-there's a twist: You can perform a bitwise "and" with the pin number and PINCHANGEINTERRUPT
+ disableInterrupt(uint8_t pinNumber);
+ or
+ disableInterrupt(uint8_t interruptDesignator);
+
+=== What is an '''InterruptDesignator'''? ===
+Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
+You perform a bitwise "and" with the pin number and PINCHANGEINTERRUPT
 to specify that you want to use a Pin Change Interrupt type of interrupt on those pins that
 support both Pin Change and External Interrupts. Otherwise, the library will choose whatever
 interrupt type (External, or Pin Change) normally applies to that pin,
 with priority to External Interrupt. 
 
-* Believe it or not, the complexity is all because of pins 2 and 3 on the ATmega328-based
+Example:
+
+ enableInterrupt(2 | PINCHANGEINTERRUPT, myFunckyFunction, CHANGE);
+
+...will set up a Pin Change interrupt on pin 2, and the ISR will call <code>myFunckyFunction</code>
+on any CHANGE of signal. This:
+
+ enableInterrupt(2, myFunckyFunction, CHANGE);
+
+will set up an External interrupt on pin 2. If you're troubled that there is a difference, my
+best piece of advice is this: Don't worry about it. If you use the Arduino long enough, you'll
+learn. But it's not significant enough at this stage in your development to worry about.
+
+If you do simply use Arduino pin numbers, the Enable Interrupt library will choose whatever
+is appropriate for the pin, with a bias towards External interrupts.
+
+=== Why the Interrupt Designator is Not a Big Deal ===
+
+Believe it or not, the complexity is all because of pins 2 and 3 on the ATmega328-based
 Arduinos. Those are the only pins in the Arduino line that can share External or Pin Change
 Interrupt types. Otherwise, each pin only supports a single type of interrupt and the
 PINCHANGEINTERRUPT scheme changes nothing. This means you can ignore this whole discussion
 for ATmega2560- or ATmega32U4-based Arduinos.
 
-It is possible to change the user function after enabling the interrupt (if you
-want), by disabling the interrupt and enabling it with a different function.
-
-
-
 == Important: Interrupt Types ==
-Once you've perhaps gotten the Simple.ino sketch working on your system, it's time to
+After you've perhaps gotten the Simple.ino sketch working on your system, it's time to
 consider some of the nuances of the Arduino.
 
-Many of the interrupt pins on the ATmega processor used in the Uno,
-Leonardo, and ATmega2560 are "Pin Change Interrupt pins". This means that under
-the sheets, the pins *only* trigger on CHANGE, and a number of pins share a
-single interrupt subroutine. The library enables these interrupt types to appear
-normal, so that each pin can support RISING, FALLING, or CHANGE, and each pin
-can support its own user-defined interrupt subroutine. But there is a *significant*
-time between when the interrupt triggers and when the pins are read to determine
-what actually happened (rising or falling) and which pin changed. Therefore, these
-pins are *not* suitable for fast changing signals, and under the right conditions
-such events as a bouncing switch may actually be missed. Caveat Programmer.
-
-## ATmega Processor Interrupt Types
+=== ATmega Processor Interrupt Types ===
 Note that the ATmega processor at the heart of the Arduino Uno/Mega2560/Leonardo
 has two different kinds of interrupts: “external”, and “pin change”.
 For the list of available interrupt pins and their interrupt types, see the
 PORT / PIN BESTIARY, below.
 
-### External Interrupts
-There are a varying number of external interrupt pins on the different
+The Due only has a single type of interrupt, but it is superior to the ATmega chip's
+interrupt system in every significant way.
+
+=== External Interrupts ===
+There are a varying number of external interrupt pins on the different ATmega
 processors. The Uno supports only 2 and they are mapped to Arduino pins 2 and 3.
 The 2560 supports 6 usable, and the Leonardo supports 5. These interrupts can be
 set to trigger on RISING, or FALLING, or both ("CHANGE") signal levels, or on
@@ -125,60 +129,68 @@ event, and how it changed. On the other hand, as mentioned there are a limited
 number of these pins, especially on the Arduino Uno (and others like it which
 use the ATmega328p processor).
 
-### Pin Change Interrupts
-On the Arduino Uno (and again, all 328p-based boards) *only*, the pin change
+=== Pin Change Interrupts ===
+Many of the interrupt pins on the ATmega processor used in the Uno,
+Leonardo, and ATmega2560 are "Pin Change Interrupt pins". This means that in
+the hardware, the pins *only* trigger on CHANGE, and a number of pins that share
+a "Port" share a single interrupt subroutine. There are a total of 3 of these
+subroutines on the Arduino Uno. But the EnableInterrupt library makes
+these interrupt types appear normal, so that '''each''' pin can support RISING,
+FALLING, or CHANGE, and '''each'''
+pin can support its own user-defined interrupt subroutine- every usable
+pin on the processor can get its own interrupt subroutine (see AllPins328.ino in the
+examples directory). But there is a '''significant'''
+time between when the interrupt triggers and when the pins are read to determine
+what actually happened (rising or falling) and which pin changed.
+So the signal could have changed by the time the pin's status is read, returning
+a false reading back to the library and hence to your sketch.
+
+Therefore, these pins are ''not'' suitable for fast changing signals, and under
+the right conditions such events as a bouncing switch may actually be missed.
+Caveat Programmer.
+
+For an utterly engrossing overview of this issue see
+https://github.com/GreyGnome/EnableInterrupt/blob/master/Interrupt%20Timing.pdf
+
+On the Arduino Uno (and again, all 328p-based boards) ''only'', the pin change
 interrupts can be enabled on any or all of the pins. The two pins 2 and 3
-support *either* pin change or external interrupts. On 2560-based Arduinos,
+support ''either'' pin change or external interrupts. On 2560-based Arduinos,
 there are 18 pin change interrupt pins in addition to the 6 external interrupt
 pins. On the Leonardo there are 7 pin change interrupt pins in addition to the
 5 external interrupt pins. See PIN BESTIARY below for the pin numbers and other
 details.
 
-Pin Change interrupts trigger on all RISING and FALLING signal edges.
-Furthermore, the processor's pins, and pin change interrupts, are grouped into
-“port”s, so for example on the Arduino Uno there are three ports and therefore
-only 3 interrupt vectors (subroutines) available for the entire body of 20 pin
-change interrupt pins.
+== PIN / PORT BESTIARY ==
 
-### The Library and Pin Change Interrupts
-When an event triggers an interrupt on any interrupt-enabled pin on a port, a
-subroutine attached to that pin's port is triggered. It is up to the interrupt
-library to set the proper port to receive interrupts for a pin, to determine
-what happened when an interrupt is triggered (which pin? ...did the signal rise,
-or fall?), to handle it properly (Did we care if the signal fell? Did we care
-if it rose?), then to call the programmer's chosen subroutine. This makes the
-job of resolving the action on a single pin somewhat complicated. There is a
-modest slowdown in the interrupt routine because of this complication. Perhaps
-more importantly, there is some latency between the interrupt and the system
-determining exactly which pin and what change caused it. So the signal could
-have changed by the time the pin's status is read, returning a false reading
-back to your sketch. For a review of this issue see
-https://github.com/GreyGnome/EnableInterrupt/blob/master/Interrupt%20Timing.pdf
+These are the pins that are supported on the different types of chips used in the Arduino.
 
-
-# PIN / PORT BESTIARY
 Theoretically pins 0 and 1 (RX and TX) are supported but as these pins have
 a special purpose on the Arduino, their use in this library has not been tested.
 
-## Summary
-### Arduino Uno/Duemilanove/etc.
-Interrupt Type | Pins
--------------- | --------------
-External       | 2 3
-Pin Change     | 2-13 and A0-A5
-### Arduino Mega2560
-Interrupt Type | Pins
--------------- | --------------
-External       | 2 3 and 18-21
-Pin Change     | 10-15 and A8-A15 and SS, SCK, MOSI, MISO
-### Arduino Leonardo
-Interrupt Type | Pins
--------------- | --------------
-External       | 0-3 and 7
-Pin Change     | 8-11 and SCK, MOSI, MISO
+=== Summary ===
+==== Arduino Uno/Duemilanove/etc. ====
 
-## Details
-### Arduino Uno
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 2 3
+ Pin Change     | 2-13 and A0-A5
+
+==== Arduino Mega2560/ADK ====
+
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 2 3 and 18-21
+ Pin Change     | 10-15 and A8-A15 and SS, SCK, MOSI, MISO
+
+==== Arduino Leonardo ====
+
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 0-3 and 7
+ Pin Change     | 8-11 and SCK, MOSI, MISO
+
+=== Details ===
+==== Arduino Uno ====
 
 <pre>
 Interrupt Pins:
@@ -199,7 +211,7 @@ Pin     Interrupt               Pin     Interrupt       Pin     Interrupt
                                 13      PCINT5  PB5
 </pre>
 
-### Leonardo Pins LEONARDO
+==== Leonardo ====
 
 <pre>
 Interrupt pins:
@@ -229,7 +241,7 @@ static const uint8_t SCK  = 15;
 
 </pre>
 
-### ATmega2560 Support
+==== ATmega2560 ====
 
 <pre>
 External Interrupts ------------------------------------------------------------
@@ -247,10 +259,9 @@ Arduino
 
 
 Pin Change Interrupts ----------------------------------------------------------
-
 ATMEGA2560 Pin Change Interrupts
 Arduino              Arduino              Arduino
-  Pin  PORT PCINT     Pin   PORT PCINT     Pin   PORT PCINT
+  Pin   PORT PCINT     Pin   PORT PCINT     Pin   PORT PCINT
   A8     PK0  16       10     PB4   4       SS     PB0   0
   A9     PK1  17       11     PB5   5       SCK    PB1   1
  A10     PK2  18       12     PB6   6       MOSI   PB2   2
@@ -259,6 +270,13 @@ Arduino              Arduino              Arduino
  A13     PK5  21       15     PJ0   9
  A14     PK6  22        0     PE0   8 - this one is a little odd. *
  A15     PK7  23
+
+* Note: Arduino Pin 0 is PE0 (PCINT8), which is RX0. Also, it is the only other
+pin on another port on PCI1. This would make it very costly to integrate with
+the library's code and thus is not supported by this library.  It is the same
+pin the Arduino uses to upload sketches, and it is connected to the FT232RL
+USB-to-Serial chip (ATmega16U2 on the R3).
+
 </pre>
 
 The library supports all interrupt pins, even though not all pins to the
@@ -276,13 +294,7 @@ pin: fake75 PE6 this is External Interrupt INT6
 pin: fake76 PE7 this is External Interrupt INT7
 </pre>
 
-* Note: Arduino Pin 0 is PE0 (PCINT8), which is RX0. Also, it is the only other
-pin on another port on PCI1. This would make it very costly to integrate with
-the library's code and thus is not supported by this library.  It is the same
-pin the Arduino uses to upload sketches, and it is connected to the FT232RL
-USB-to-Serial chip (ATmega16U2 on the R3).
-
-LICENSE 
+== LICENSE ==
 Licensed under the Apache2.0 license. See the source files for the license
 boilerplate, the LICENSE file for the full text, and the NOTICE file which the
 Apache2.0 license requires that you distribute with any code that you distribute
