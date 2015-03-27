@@ -1,4 +1,4 @@
-== Howto ==
+= Howto =
 To use the library:
 
 To attach an interrupt to your Arduino Pin, calling your function "userFunc", and acting on
