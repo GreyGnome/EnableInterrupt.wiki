@@ -32,45 +32,53 @@ In there look for the Simple folder, and the Simple.ino sketch.
 
 The rest is details.
 
-== Functions: ==
+== USAGE ==
+
+=== Functions: ===
 
  enableInterrupt- Enables interrupt on a selected Arduino pin.
  disableInterrupt - Disables interrupt on the selected Arduino pin.
 
-== USAGE ==
 
  enableInterrupt(uint8_t pinNumber, void (*userFunction)(void), uint8_t mode);
  or
  enableInterrupt(uint8_t interruptDesignator, void (*userFunction)(void), uint8_t mode);
 
-Enables interrupt on the selected pin. The arguments are:
+Enables interrupt on the selected pin.
+The arguments are:
 * '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that
 these are *not* strings, so when you use A0 for example, do not use quotes.
-* '''interruptDesignator''- very much like a pin. See below.
+* '''interruptDesignator'''- very much like a pin. See below.
 * '''userFunction''' - The name of the function you want the interrupt to run. Do not
 use a pointer here, just give it the name of your function. See the example code
 in the Examples directory.
-* '''mode'' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt
+* '''mode''' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt
 pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins,
 the modes supported are the same, plus LOW. For the Due board, the modes are the same
 as the External Interrupts, plus HIGH.
-** '''RISING'' - The signal went from "0", or zero volts, to "1", or 5 volts.
-** '''FALLING'' - The signal went from "1" to "0".
-** '''CHANGE'' - The signal either rose or fell.
-** '''HIGH'' - The signal is at a high level.
-** '''LOW''' - The signal is at a low level.
+** '''RISING''' - The signal went from "0", or zero volts, to "1", or 5 volts.
+** '''FALLING''' - The signal went from "1" to "0".
+** '''CHANGE''' - The signal either rose or fell.
+** '''HIGH''' - The signal is at a high level.
+** '''LOW'''' - The signal is at a low level.
 
 Each pin supports only 1 function and 1 mode at a time.
 
 It is possible to change the user function after enabling the interrupt (if you
 want), by disabling the interrupt and enabling it with a different function.
 
-* ''disableInterrupt''- Disables interrupt on a selected Arduino pin. You can reenable the
-pin with the same or a different function and mode.
 
  disableInterrupt(uint8_t pinNumber);
  or
  disableInterrupt(uint8_t interruptDesignator);
+
+Disables interrupt on a selected Arduino pin. You can reenable the
+pin with the same or a different function and mode.
+
+The arguments are:
+* '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that
+these are *not* strings, so when you use A0 for example, do not use quotes.
+* '''interruptDesignator'''- very much like a pin. See below.
 
 === What is an '''InterruptDesignator'''? ===
 Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
