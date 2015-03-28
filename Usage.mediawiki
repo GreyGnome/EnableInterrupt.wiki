@@ -210,6 +210,7 @@ a special purpose on the Arduino, their use in this library has not been tested.
  -------------- | --------------
  External       | 2 3 and 18-21
  Pin Change     | 10-15 and A8-A15 and SS, SCK, MOSI, MISO
+                  also, 'fake' pins 70-76 (see below under Details).
 
 === Arduino Leonardo ===
 
@@ -238,36 +239,6 @@ Pin     Interrupt               Pin     Interrupt       Pin     Interrupt
                                 11      PCINT3  PB3
                                 12      PCINT4  PB4
                                 13      PCINT5  PB5
-</pre>
-
-=== Leonardo ===
-
-<pre>
-Interrupt pins:
-Arduino                         Arduino
-Pin     External                Pin     Pin Change
-        Interrupt                       Interrupt
-               Port                               Port
- 3      INT0   PD0              8       PCINT4    PB4
- 2      INT1   PD1              9       PCINT5    PB5
- 0      INT2   PD2              10      PCINT6    PB6
- 1      INT3   PD3              11      PCINT7    PB7
- 7      INT6   PE6              SCK/15  PCINT1    PB1
-                                MOSI/16 PCINT2    PB2
-                                MISO/14 PCINT3    PB3
-
-                                on ICSP:
-                                SCK/15:  PCINT1 (PB1)
-                                MOSI/16: PCINT2 (PB2)
-                                MISO/14: PCINT3 (PB3)
-
-// Map SPI port to 'new' pins D14..D17
-static const uint8_t SS   = 17;
-static const uint8_t MOSI = 16;
-static const uint8_t MISO = 14;
-static const uint8_t SCK  = 15;
-// A0 starts at 18
-
 </pre>
 
 === ATmega2560 ===
@@ -307,20 +278,55 @@ pin the Arduino uses to upload sketches, and it is connected to the FT232RL
 USB-to-Serial chip (ATmega16U2 on the R3).
 
 </pre>
-
+Fake Pins ----------------------------------------------------------
 The library supports all interrupt pins, even though not all pins to the
 ATmega-2560 processor are exposed on the Arduino board. These pins are
 supported as "fake pins", and begin with pin 70 (there are 70 pins on the
 ATmega 2560 board). The fake pins are as follows:
 
 <pre>
-pin: fake70 PJ2 this is Pin Change Interrupt PCINT11
-pin: fake71 PJ3 this is Pin Change Interrupt PCINT12
-pin: fake72 PJ4 this is Pin Change Interrupt PCINT13
-pin: fake73 PJ5 this is Pin Change Interrupt PCINT14
-pin: fake74 PJ6 this is Pin Change Interrupt PCINT15
-pin: fake75 PE6 this is External Interrupt INT6
-pin: fake76 PE7 this is External Interrupt INT7
+pin: fake 70 PJ2 this is Pin Change Interrupt PCINT11
+pin: fake 71 PJ3 this is Pin Change Interrupt PCINT12
+pin: fake 72 PJ4 this is Pin Change Interrupt PCINT13
+pin: fake 73 PJ5 this is Pin Change Interrupt PCINT14
+pin: fake 74 PJ6 this is Pin Change Interrupt PCINT15
+pin: fake 75 PE6 this is External Interrupt INT6
+pin: fake 76 PE7 this is External Interrupt INT7
+</pre>
+
+Why support these pins? There are some non-Arduino boards that expose more pins,
+and even on the Arduino these may be useful for software interrupts. Software interrupts
+are used in my tests when I'm measuring the speed of the Arduino's interrupt system.
+You may find another use for them.
+
+=== Leonardo ===
+
+<pre>
+Interrupt pins:
+Arduino                         Arduino
+Pin     External                Pin     Pin Change
+        Interrupt                       Interrupt
+               Port                               Port
+ 3      INT0   PD0              8       PCINT4    PB4
+ 2      INT1   PD1              9       PCINT5    PB5
+ 0      INT2   PD2              10      PCINT6    PB6
+ 1      INT3   PD3              11      PCINT7    PB7
+ 7      INT6   PE6              SCK/15  PCINT1    PB1
+                                MOSI/16 PCINT2    PB2
+                                MISO/14 PCINT3    PB3
+
+                                on ICSP:
+                                SCK/15:  PCINT1 (PB1)
+                                MOSI/16: PCINT2 (PB2)
+                                MISO/14: PCINT3 (PB3)
+
+// Map SPI port to 'new' pins D14..D17
+static const uint8_t SS   = 17;
+static const uint8_t MOSI = 16;
+static const uint8_t MISO = 14;
+static const uint8_t SCK  = 15;
+// A0 starts at 18
+
 </pre>
 
 = LICENSE =
