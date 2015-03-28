@@ -7,7 +7,8 @@ Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK).
 It enables you to assign an interrupt to pins on your chip that support them.
 
 See the Installation and Usage wiki pages for information on how to use the library.
-See the Download page to download the library, or simply go to bintray at ***URL***..
+See the [[Download]] page to download the library, or simply go to bintray at
+https://bintray.com/greygnome/generic/EnableInterrupt/view#files .
 
 See more details below under USAGE. See the examples subdirectory in the
 distribution for examples of the library in action.
