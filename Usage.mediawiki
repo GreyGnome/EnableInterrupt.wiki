@@ -179,7 +179,7 @@ automatically via hardware. On the ATmega chips the compiler must create a pream
 postamble in software to save all the registers that are in use by your sketch using
 push and pop instructions..  This is on the order of 17 instructions, and as each push and pop 
 is 2 cycles long, your ISR is going to be ''at least'' 4.2 microseconds long (17 * 2 *
-62.5 nanos * 2 [for the pre/post-amble]).
+62.5 nanos, doubled again because we have both a pre- and post-amble).
 
 The Due's CPU needs to perform none of these pushes and pops- it saves the CPU state for you
 in hardware, thereby shortening the duration of an ISR by 4.2 microseconds before even
