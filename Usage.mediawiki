@@ -108,7 +108,7 @@ Interrupt types. Otherwise, each pin only supports a single type of interrupt an
 PINCHANGEINTERRUPT scheme changes nothing. This means you can ignore this whole discussion
 for ATmega2560- or ATmega32U4-based Arduinos.
 
-= Important: Interrupt Types =
+= '''Important''': Interrupt Types =
 After you've perhaps gotten the Simple.ino sketch working on your system, it's time to
 consider some of the nuances of the Arduino, especially of the Pin Change Interrupts.
 
