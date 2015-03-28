@@ -34,12 +34,14 @@ The rest is details.
 
 == USAGE ==
 
-=== Functions: ===
+=== Functions ===
 
  enableInterrupt- Enables interrupt on a selected Arduino pin.
  disableInterrupt - Disables interrupt on the selected Arduino pin.
 
+=== Function Reference ===
 
+==== enableInterrupt() ====
  enableInterrupt(uint8_t pinNumber, void (*userFunction)(void), uint8_t mode);
  or
  enableInterrupt(uint8_t interruptDesignator, void (*userFunction)(void), uint8_t mode);
@@ -67,7 +69,7 @@ Each pin supports only 1 function and 1 mode at a time.
 It is possible to change the user function after enabling the interrupt (if you
 want), by disabling the interrupt and enabling it with a different function.
 
-
+==== disableInterrupt() ====
  disableInterrupt(uint8_t pinNumber);
  or
  disableInterrupt(uint8_t interruptDesignator);
