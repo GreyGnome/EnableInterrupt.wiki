@@ -1,2 +1,3 @@
 = Where =
+Find the latest version here:
 https://bintray.com/greygnome/generic/EnableInterrupt/view#files
