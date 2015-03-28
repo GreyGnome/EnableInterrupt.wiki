@@ -114,7 +114,7 @@ for ATmega2560- or ATmega32U4-based Arduinos.
 
 = Important: Interrupt Types =
 After you've perhaps gotten the Simple.ino sketch working on your system, it's time to
-consider some of the nuances of the Arduino.
+consider some of the nuances of the Arduino, especially of the Pin Change Interrupts.
 
 == ATmega Processor Interrupt Types ==
 Note that the ATmega processor at the heart of the Arduino Uno/Mega2560/Leonardo
@@ -142,7 +142,9 @@ Leonardo, and ATmega2560 are "Pin Change Interrupt pins". This means that in
 the hardware, the pins '''only''' trigger on CHANGE, and a number of pins that share
 a "Port" share a single interrupt subroutine. There are a total of 3 of these
 subroutines on the Arduino Uno, and these subroutines may trigger if any one of up to 8 pins
-changes. But the EnableInterrupt library makes
+changes.
+
+But the EnableInterrupt library makes
 these interrupt types appear normal, so that '''each''' pin can support RISING or
 FALLING as well as CHANGE, and '''each'''
 pin can support its own user-defined interrupt subroutine- every usable
@@ -167,6 +169,25 @@ there are 18 pin change interrupt pins in addition to the 6 external interrupt
 pins. On the Leonardo there are 7 pin change interrupt pins in addition to the
 5 external interrupt pins. See PIN BESTIARY below for the pin numbers and other
 details.
+
+== Due Interrupts ==
+The Arduino Due with its ARM CPU is a wholly different beast than the ATmega series
+of chips. Not only is it a 32 bit processor (vs. 8 on the ATmega), and its clock runs
+at 84 MHz, but its interrupt system is superior to that on the ATmega chips, even
+compared to External interrupts. This is because the Due's CPU stores the CPU register state
+automatically via hardware. On the ATmega chips the compiler must create a preamble and
+postamble in software to save all the registers that are in use by your sketch using
+push and pop instructions..  This is on the order of 17 instructions, and as each push and pop 
+is 2 cycles long, your ISR is going to be ''at least'' 4.2 microseconds long (17 * 2 *
+62.5 nanos * 2 [for the pre/post-amble]).
+
+The Due's CPU needs to perform none of these pushes and pops- it saves the CPU state for you
+in hardware, thereby shortening the duration of an ISR by 4.2 microseconds before even
+considering the advantage of the clock speed increase.
+
+Furthermore, the Due supports nested interrupts but as the EnableInterrupt library is
+presenting a singular interrupt model, they are not supported at this time (perhaps in the
+future, time and interest permitting).
 
 = PIN / PORT BESTIARY =
 
