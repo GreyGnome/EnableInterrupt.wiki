@@ -19,7 +19,7 @@ cannot take any arguments (that is, its definition has to look like this):
 
 In <code>setup()</code>, include:
 
-       EnableInterrupt(pin,userFunc,mode)
+       enableInterrupt(pin,userFunc,mode)
 
 Pins that you can use are:
 
@@ -32,14 +32,14 @@ In there look for the Simple folder, and the Simple.ino sketch.
 
 The rest is details.
 
-= Functions =
+== Functions ==
 
  enableInterrupt- Enables interrupt on a selected Arduino pin.
  disableInterrupt - Disables interrupt on the selected Arduino pin.
 
-== Function Reference ==
+=== Function Reference ===
 
-=== enableInterrupt() ===
+==== enableInterrupt() ====
  enableInterrupt(uint8_t pinNumber, void (*userFunction)(void), uint8_t mode);
  or
  enableInterrupt(uint8_t interruptDesignator, void (*userFunction)(void), uint8_t mode);
@@ -67,7 +67,7 @@ Each pin supports only 1 function and 1 mode at a time.
 It is possible to change the user function after enabling the interrupt (if you
 want), by disabling the interrupt and enabling it with a different function.
 
-=== disableInterrupt() ===
+==== disableInterrupt() ====
  disableInterrupt(uint8_t pinNumber);
  or
  disableInterrupt(uint8_t interruptDesignator);
@@ -104,7 +104,7 @@ learn. But it's not significant enough at this stage in your development to worr
 If you do simply use Arduino pin numbers, the Enable Interrupt library will choose whatever
 is appropriate for the pin, with a bias towards External interrupts.
 
-== Why the Interrupt Designator is Not a Big Deal ==
+=== Why the Interrupt Designator is Not a Big Deal ===
 
 Believe it or not, the complexity is all because of pins 2 and 3 on the ATmega328-based
 Arduinos. Those are the only pins in the Arduino line that can share External or Pin Change
