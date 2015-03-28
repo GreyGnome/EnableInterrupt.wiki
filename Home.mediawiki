@@ -36,12 +36,12 @@ then you're interested in a CHANGE of signal.
 On many of the Arduino boards only a certain number of pins support interrupts. For a
 list, see the wiki Usage page.
 
-=== Usage ==
+== How Do I Use It? ==
 There are more details to be learned about interrupts, but those are the bare essentials.
 With the above background information you are ready to get started and utilize interrupts
 in a sketch.
 
-See the Usage wiki page for the details of how to use library.
+See the [[Usage]] wiki page for the details of how to use library.
 
 == LICENSE ==
 Licensed under the Apache2.0 license. See the source files for the license
