@@ -327,9 +327,6 @@ static const uint8_t SCK  = 15;
 
 = LICENSE =
 Licensed under the Apache2.0 license. See the source files for the license
-boilerplate, the LICENSE file for the full text, and the NOTICE file which the
-Apache2.0 license requires that you distribute with any code that you distribute
-that uses this library. The copyright holders for this code are Chris J. Kiick,
-Lex Talionis, and Michael Schwager. Chris and Lex have graciously agreed to the
-Apache 2.0 license for this code, and beginning with version 2.40-rc1 this is
-the license that applies.
+boilerplate, the LICENSE file for the full text, and the NOTICE file which is
+required by the Apache2.0 license to be distributed with any code that you distribute
+that uses this library. The copyright holder for this code is Michael Schwager.
