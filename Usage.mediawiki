@@ -46,17 +46,10 @@ The rest is details.
 
 Enables interrupt on the selected pin.
 The arguments are:
-* '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that
-these are ''not'' strings, so when you use A0 for example, do not use quotes.
+* '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that these are ''not'' strings, so when you use A0 for example, do not use quotes.
 * '''interruptDesignator'''- very much like a pin. See below.
-* '''userFunction''' - The name of the function you want the interrupt to run. Do not
-use a pointer here, just give it the name of your function. See the example code
-in the Examples directory.
-* '''mode''' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt
-pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins,
-the modes supported are the same, plus LOW. For the Due board, the modes are the same
-as the External Interrupts, plus HIGH. Again, these are not strings- just type them in verbatim,
-they are derived into a proper value by the compiler.
+* '''userFunction''' - The name of the function you want the interrupt to run. Do not use a pointer here, just give it the name of your function. See the example code in the Examples directory.
+* '''mode''' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins, the modes supported are the same, plus LOW. For the Due board, the modes are the same as the External Interrupts, plus HIGH. Again, these are not strings- just type them in verbatim, they are derived into a proper value by the compiler.
 ** '''RISING''' - The signal went from "0", or zero volts, to "1", or 5 volts.
 ** '''FALLING''' - The signal went from "1" to "0".
 ** '''CHANGE''' - The signal either rose or fell.
