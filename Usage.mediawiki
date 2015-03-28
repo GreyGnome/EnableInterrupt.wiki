@@ -139,11 +139,12 @@ use the ATmega328p processor).
 == Pin Change Interrupts ==
 Many of the interrupt pins on the ATmega processor used in the Uno,
 Leonardo, and ATmega2560 are "Pin Change Interrupt pins". This means that in
-the hardware, the pins *only* trigger on CHANGE, and a number of pins that share
+the hardware, the pins '''only''' trigger on CHANGE, and a number of pins that share
 a "Port" share a single interrupt subroutine. There are a total of 3 of these
-subroutines on the Arduino Uno. But the EnableInterrupt library makes
-these interrupt types appear normal, so that '''each''' pin can support RISING,
-FALLING, or CHANGE, and '''each'''
+subroutines on the Arduino Uno, and these subroutines may trigger if any one of up to 8 pins
+changes. But the EnableInterrupt library makes
+these interrupt types appear normal, so that '''each''' pin can support RISING or
+FALLING as well as CHANGE, and '''each'''
 pin can support its own user-defined interrupt subroutine- every usable
 pin on the processor can get its own interrupt subroutine (see AllPins328.ino in the
 examples directory). But there is a '''significant'''
