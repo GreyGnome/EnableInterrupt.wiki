@@ -95,7 +95,10 @@ best piece of advice is this: Don't worry about it. If you use the Arduino long 
 learn. But it's not significant enough at this stage in your development to worry about.
 
 If you do simply use Arduino pin numbers, the Enable Interrupt library will choose whatever
-is appropriate for the pin, with a bias towards External interrupts.
+is appropriate for the pin, with a bias towards External interrupts. But make sure you use
+the proper mode- remember, LOW is not supported on Pin Change interrupts, and HIGH is only
+supported on the Due. These values are not error-checked for your platform/interrupt type,
+that would be too expensive software-wise.
 
 === Why the Interrupt Designator is Not a Big Deal ===
 
