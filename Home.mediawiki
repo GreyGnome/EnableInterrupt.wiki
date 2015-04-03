@@ -57,3 +57,7 @@ Licensed under the Apache2.0 license. See the source files for the license
 boilerplate, the LICENSE file for the full text, and the NOTICE file which is
 required by the Apache2.0 license to be distributed with any code that you distribute
 that uses this library. The copyright holder for this code is Michael Schwager.
+
+= Survey =
+I conducted a survey prior to publishing this library. The purpose was to determine if a library like
+this would be considered useful to anyone besides me. See the results here: https://www.surveymonkey.com/results/SM-W9HYWH57/
