@@ -215,6 +215,10 @@ a special purpose on the Arduino, their use in this library has not been tested.
  External       | 0-3 and 7
  Pin Change     | 8-11 and SCK, MOSI, MISO
 
+=== Arduino Due ===
+
+All.
+
 == Details ==
 === Arduino Uno ===
 
