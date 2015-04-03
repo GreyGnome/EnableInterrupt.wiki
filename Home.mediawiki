@@ -21,6 +21,9 @@ distribution for examples of the library in action.
 
 '''Make sure to read the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#important-interrupt-types Important: Interrupt Types] wiki page.'''
 
+'''CAUTION: As we are dealing with an embedded processor with a small amount of memory,
+no error-checking is performed to ensure that you are using a supported pin. Caveat Programmer.'''
+
 = Interrupts =
 == Description ==
 What are Interrupts? For a tutorial, see
