@@ -7,9 +7,9 @@ Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK).
 It enables you to assign an interrupt to pins on your chip that support them,
 and presents a common interface to all supported chips. This means that on
 the Arduino Uno and Mega you don't give it an interrupt number, as per
-[[http://arduino.cc/en/Reference/attachInterrupt attachInterrupt]]. Rather, your
+[http://arduino.cc/en/Reference/attachInterrupt attachInterrupt]. Rather, your
 first argument is a pin number of a pin that's supported on that chip (see the
-[[https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary]]
+[https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary]
 on the [[Usage]] wiki page).
 
 See the [[Installation]] and [[Usage]] wiki pages for information on how to use the library.
@@ -19,7 +19,7 @@ https://bintray.com/greygnome/generic/EnableInterrupt/view#files .
 See more details below under USAGE. See the examples subdirectory in the
 distribution for examples of the library in action.
 
-'''Make sure to read the [[https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#important-interrupt-types Important: Interrupt Types]] wiki page.'''
+'''Make sure to read the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#important-interrupt-types Important: Interrupt Types] wiki page.'''
 
 = Interrupts =
 == Description ==
