@@ -1,5 +1,8 @@
 = Howto =
 == Fast Start ==
+Refer to the [https://github.com/GreyGnome/EnableInterrupt/blob/master/examples/Simple/Simple.ino <code>examples/Simple/Simple.ino</code>] sketch for an example of the library in use.
+Compare the instructions below to the code in that file.
+
 To use the library:
 
 To attach an interrupt to your Arduino Pin, calling your function "userFunc", and acting on
@@ -27,10 +30,11 @@ Pins that you can use are:
 * ATmega2560- 10, 11, 12, 13, 14, 15, A8, A9, A10, A11, A12, A13, A14, A15, SS, SCK, MOSI, MISO
 * Leonardo- 0, 1, 2, 3, 7, 8, 9, 10, 11, MISO, SCK, MOSI
 
-That's it. For an example of this, see the examples directory that comes with the zip file.
-In there look for the Simple folder, and the Simple.ino sketch.
-
-The rest is details.
+That's it. For an example of this, see the aforementioned Simple.ino sketch. You can play
+with it- choose a supported pin on your Arduino, and connect a pushbutton switch to it.
+Put one terminal of the switch on Ground, the other on the pin, and observe the interrupts in action.
+Remember that switches are [http://www.allaboutcircuits.com/vol_4/chpt_4/4.html bouncy] so you will usually see
+a number interrupts for each switch press/release.
 
 == Functions ==
 
