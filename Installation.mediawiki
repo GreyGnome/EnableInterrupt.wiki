@@ -1,1 +1,45 @@
-== Howto ==
+= Introduction =
+The EnableInterrupt code is delivered in a zip file with associated examples and other code.
+To download it, see https://github.com/GreyGnome/EnableInterrupt/wiki/Download.
+Here's how to install it.
+
+= Howto =
+Go to your Arduino's libraries folder. Look in your Arduino IDE for the library path, if you don't know it. To do so, open up the '''Preferences''' menu item and look at the '''Sketchbook''' location entry. The libraries path will be in the libraries directory beneath the Sketchbook location.
+
+On Linux or MacOS, cd to there. On Windows, your unzip tool may have a location where you want to unzip your files. Make sure it is in the '''Sketchbook''' location. Also make sure that you recreate full paths, if your zip tool has that option as well. The command line unzip tool will properly create all subdirectories in the zip archive.
+
+Extract the zip file there. On Linux or MacOS:
+<source>
+unzip /path/to/enableinterrupt-X.Y.zip
+</source>
+where X and Y represent the current version you are trying to install.
+
+This will install the following files and directories:
+
+<source>EnableInterrupt/NOTICE 
+ EnableInterrupt/README.md 
+ EnableInterrupt/LICENSE 
+ EnableInterrupt/EnableInterrupt.h 
+ ByteBuffer/ByteBuffer.h 
+ ByteBuffer/ByteBuffer.cpp 
+ EnableInterrupt/examples/EnableInterruptTest/EnableInterruptTest.ino 
+ EnableInterrupt/examples/Simple/Simple.ino 
+ EnableInterrupt/examples/Simple/Makefile 
+ EnableInterrupt/examples/AllPins2560/Makefile 
+ EnableInterrupt/examples/AllPins2560/AllPins2560.ino 
+ EnableInterrupt/examples/AllPins328/Makefile 
+ EnableInterrupt/examples/AllPins328/AllPins328.ino 
+</source>
+
+If you're a beginner, don't worry about the Makefile's.
+
+== Files ==
+
+<source>
+EnableInterrupt/EnableInterrupt.h
+</source>
+
+This is the only file used by the library. In regular C++ projects the .h file would be broken out
+into .h and .cpp, but we put everything in the single file so it can be included in other libraries.
+The other files are for support, testing, and examples.
+
