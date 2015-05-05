@@ -69,17 +69,18 @@ language instruction which takes 1 clock cycle to run. Therefore the timing resu
 within +62.5/-0 nanoseconds.
 
 The section of code which performs the pin state changes looks like the following:
+<pre>
+PININTERRUPT_ON;
+_NOP();
+_NOP();
+_NOP();
+#if defined THEINTERRUPTPIN8
+_NOP();
+#else
 
-    PININTERRUPT_ON;
-    _NOP();
-    _NOP();
-    _NOP();
-    #if defined THEINTERRUPTPIN8
-    _NOP();
-    #else
-    
-    #endif
-    PININTERRUPT_OFF;
+#endif
+PININTERRUPT_OFF;
+</pre>
 
 Perusing of the assembly language output of the ISR showed that it should take some number of
 microseconds to enter and exit. Upon first testing the sketch, with code like this:
