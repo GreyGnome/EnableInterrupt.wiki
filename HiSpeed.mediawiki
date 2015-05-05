@@ -183,9 +183,13 @@ ISR(PORTB_VECT) {
 </pre>
 
 The signal pulse looked like this:
+
 [[images/3_hispeed_pin_change_interrupt.png]]
+
 This is a closeup of the end of the signal:
+
 [[images/2_hispeed_pin_change_interrupt.png]]
+
 Here we can see that the duration of the ISR, including preamble, postamble, and necessary delay
 to recognize the interrupt(ie, _NOP() statements), was 4.78 microseconds.
 
@@ -232,10 +236,14 @@ Arduino pin 8 on the ATmega328 is PB0, so portBFunctions.pinZero() was assigned 
 will be the function that runs, although all the other if statements are subsequently checked as well.
 
 The results are shown here:
+
 [[images/6_normal_enableinterrupt_pin_change.png]].
+
 Here we zoom into the trailing part of the pulse, with the transition to low measured at
 time T: 8.56 microseconds:
+
 [[images/5_normal_enableinterrupt_pin_change.png]].
+
 Thus the additional code to call the user's function, plus the additional if statements, added
 almost 4 microseconds to the total ISR time.
 
@@ -275,8 +283,10 @@ void PCintPort::PCint() {
 </pre>
 
 The result is shown here: [[images/7_pinchangeint.png]]
+
 We zoom into the trailing edge here:
 [[images/8_pinchangeint.png]]
+
 with the transition to low measured at time T, the value is: 12.88 microseconds. Thus this added
 over 4 microseconds to the total ISR time, above the EnableInterrupt
 library's normal mode ISR. The EnableInterrupt library demonstrates a significant speedup.
@@ -311,7 +321,9 @@ ISR(INT0_vect) {
 Notice there is no code necessary to select the Pin number or the mode. Each External interrupt ISR
 applies to only a single pin, and the mode is chosen ahead of time so the programmer is aware of what
 sort of transition triggered the ISR. This should be significantly faster, and indeed the results
-show this: [[images/9_hispeed_external.png]]
+show this:
+
+[[images/9_hispeed_external.png]]
 
 Also note that in this snapshot the grid is 500ns long in the x-direction, so the total length if
 the ISR is less than 2.5 microseconds. This is an excellent speed increase and a big win over the
