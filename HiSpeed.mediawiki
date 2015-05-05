@@ -121,10 +121,7 @@ respectively. These translate to assembly language instructions SBI and CBI, whi
 1 clock cycle to execute and produced an inordinately short pulse on the pin under test, pin 8.
 So assembly language noop instructions were added to create some time delay. They take 1 clock
 cycle to execute and give the processor time to recognize the signal; see Figure 12-1 on
-p. 71 of the ATmega48A/PA/88A/PA/168A/PA/328/P Datasheet Rev. 8271C–AVR–08/10 found at
-http://www.atmel.com/images/Atmel-8271-8-bit-AVR-Microcontroller-ATmega48A-48PA-88A-88PA-168A-168PA-328-328P_datasheet_Complete.pdf
-
-www.atmel.com/images/doc8161.pdf
+p. 70 of [http://www.atmel.com/images/Atmel-8271-8-bit-AVR-Microcontroller-ATmega48A-48PA-88A-88PA-168A-168PA-328-328P_datasheet_Complete.pdf the ATmega48A/PA/88A/PA/168A/PA/328/P Datasheet, document Atmel-8271I-AVR- ATmega-Datasheet_10/2014].
 
 After 3 NOP's were inserted the code looked like this:
 <pre>
@@ -135,7 +132,7 @@ After 3 NOP's were inserted the code looked like this:
   PININTERRUPT_OFF;
 </pre>
 (the _NOP() being converted to assembly language NOP instructions) and the pulse looked like this:
-http://s6.postimg.org/u9p4kevkh/0_short_pulse.png
+[[File:Short Pulse.png|320px|link=http://s6.postimg.org/u9p4kevkh/0_short_pulse.png]]
 
 Finally, a fourth NOP was added and suddenly the signal went from a few hundred nanoseconds long
 to microseconds in length. We have found the approximate minimal duration of a signal on a
