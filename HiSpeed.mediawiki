@@ -1,0 +1,330 @@
+= HiSpeed Mode =
+== Introduction ==
+At times we want to respond immediately to asynchronous signals on our microcontroller's pins.
+Perhaps we can't wait for a running program to attend to a periodic signal; we want to make sure
+that when we receive an event it is acknowledged or flagged without delay. Or we may not want
+to pollute our main code with polling routines that query the pins; this introduces design
+challenges such as guaranteeing the polling frequency, and compensating for a missed signal.
+Thus all or nearly all computer chips today have an interrupt system built into them.
+
+Ideally there will be no latency between the signal and the interrupt subroutine (ISR) reponse.
+However, in real electronic circuits there is always some latency- at the very least in
+gate propogation delay (the amount of time it takes for a signal to get from input to output of
+a gate; this is always greater than zero). But in microprocessors latency may be significantly
+longer than simple propagation delay, mostly having to do with the synchronization of its
+internal circuitry.
+
+But in the case of the ATmega processors used in the Arduino we have additional issues.
+When an interrupt occurs, the interrupt subroutine (ISR) must save the contents of all the
+CPU registers that it is going to use. Additionally the compiler inserts other boilerplate
+code that takes yet more time. On higher-end (that is, larger, faster, and more expensive)
+processors this is handled in the hardware but in the ATmega Arduinos the software-
+that is, your software, used in your sketch, whether you program your own ISR or use a library- 
+handles the housekeeping. And this takes time.
+
+In short: Interrupts can happen at any time, at any place in your running code. To guarantee
+your program can pick up where it left off, the compiler saves the processor's state. And
+"state", to the CPU, means "the values in all used registers".
+
+Although valuable and necessary, this saving action is overhead. It is best to minimize it-
+to keep it as short as possible. This is difficult in a general-purpose library which calls
+functions that are not known ahead of time.
+
+We endeavor to speed up ISRs by instead of calling subfunctions from within them, simply
+incrementing a variable of the programmer's choice which can be queried later. This
+limits the number of registers needed to be saved and restored and speeds up the ISR.
+
+== NEEDFORSPEED ==
+The EnableInterrupt library has a mode whereby the ISRs do not call a user-defined subroutine
+but instead increment a chosen variable. This is called "HiSpeed mode". Tests show that this
+greatly increases the speed of the ISRs. Here are typical values:
+
+For the EnableInterrupt library, on a single Pin Change Interrupt pin calling a single function
+that increments a volatile variable (ie, one stored in static RAM) on the ATmega328p processor,
+it took:
+* 8.4 microseconds
+Note that that is the default (non-HiSpeed) mode of the library. With HiSpeed mode on, the
+same pin incrementing its volatile variable took:
+* 4.8 microseconds
+Switching to an External Interrupt pin took:
+* 2.4 microseconds
+Finally, by comparison using [https://github.com/GreyGnome/PinChangeInt the old PinChangeInt library],
+calling the same function as the default EnableInterrupt library mode took:
+* 12.9 microseconds
+These measurements were taken by oscilloscope, and measured from the moment the signal changes to
+the very first instruction following the interrupt's return.
+
+== Test method ==
+A sketch called "HiSpeedTest.ino" was used to measure interrupt timing. This script was run on
+an Arduino Duemilanove platform. It defines pin 8 as the interrupt pin for Pin Change Interrupt
+tests. Pin 2 was used for the External Interrupt test. There are a number of macros that were
+used to control the sketch:
+* The <code>OLDLIBRARY</code> macro if defined includes the PinChangeInt library
+rather than the EnableInterrupt library.
+* One of the <code>THEINTERRUPTPIN8</code> or <code>THEINTERRUPTPIN2</code> macros were defined
+to control which pin was the pin under test. All pins on the ATmega328p are available as
+Pin Change interrupt pins; pin 2 is also defineable as an External Interrupt pin and the
+EnableInterrupt library will utilize External interrupts by default on any pin which supports them.
+Note that External interrupts are not supported by the PinChangeInt library so defining
+<code>THEINTERRUPTPIN2</code> is not possible when using that library.
+
+Within the sketch, depending on which macros were defined, the appropriate code is compiled and run.
+The oscilloscope is attached to the proper pin, which is configured to be at LOW level.
+Within <code>loop()</code> the pin is changed to HIGH level by setting the proper pin on the proper
+PORT. That C code compiles to an <code>sbi</code> assembly language instruction which takes
+1 clock cycle to run. Therefore the timing results are within +62.5/-0 nanoseconds, which is a small
+fraction of the ISR's timing.
+
+After the interrupt returns, within <code>loop()</code> the pin is changed to LOW level by
+setting the proper pin on the proper PORT. That C code compiles to an <code>cbi</code> assembly
+language instruction which takes 1 clock cycle to run. Therefore the timing results are again
+within +62.5/-0 nanoseconds.
+
+The section of code which performs the pin state changes looks like the following:
+
+	PININTERRUPT_ON;
+	_NOP();
+	_NOP();
+	_NOP();
+	#if defined THEINTERRUPTPIN8
+	_NOP();
+	#else
+      	
+	#endif
+	PININTERRUPT_OFF;
+
+Perusing of the assembly language output of the ISR showed that it should take some number of
+microseconds to enter and exit. Upon first testing the sketch, with code like this:
+	PININTERRUPT_ON;
+	PININTERRUPT_OFF;
+...which is an sbi and cbi of the PORT's pin, I could see a 62.5 ns pulse. Other code in the
+loop printed the value of the interrupt counter variable, and it remained at 0.
+Obviously the loop's was performing but the interrupt was not getting called. Therefore, I inserted
+a sufficent number of assembly language noop instructions, here represented in C by
+<code>_NOP();</code> (see <code>avr/cpufunc.h</code>), until suddenly the pulse width of
+the signal generated by PININTERRUPT_ON and PININTERRUPT_OFF jumped from a small multiple of
+62.5 ns to a couple of microseconds. At the same time, the interrupt counter variable climbed.
+
+== Test Results ==
+=== Test 1: Ensuring the ISR is Triggered ===
+Initially, the code looked like this:
+<pre>
+PININTERRUPT_ON;
+PININTERRUPT_OFF;
+</pre>
+which are defined as:
+<pre>
+PORTB |= (1 << PB0);
+PORTB &= ~(1 << PB0);
+</pre>
+respectively. These translate to assembly language instructions SBI and CBI, which take only
+1 clock cycle to execute and produced an inordinately short pulse on the pin under test, pin 8.
+So assembly language noop instructions were added to create some time delay. They take 1 clock
+cycle to execute and give the processor time to recognize the signal; see Figure 12-1 on
+p. 71 of the ATmega48A/PA/88A/PA/168A/PA/328/P Datasheet Rev. 8271C–AVR–08/10 found at
+http://www.atmel.com/images/Atmel-8271-8-bit-AVR-Microcontroller-ATmega48A-48PA-88A-88PA-168A-168PA-328-328P_datasheet_Complete.pdf
+
+www.atmel.com/images/doc8161.pdf
+
+After 3 NOP's were inserted the code looked like this:
+<pre>
+  PININTERRUPT_ON;
+  _NOP();
+  _NOP();
+  _NOP();
+  PININTERRUPT_OFF;
+</pre>
+(the _NOP() being converted to assembly language NOP instructions) and the pulse looked like this:
+http://s6.postimg.org/u9p4kevkh/0_short_pulse.png
+
+Finally, a fourth NOP was added and suddenly the signal went from a few hundred nanoseconds long
+to microseconds in length. We have found the approximate minimal duration of a signal on a
+Pin Change interrupt pin- 4 * 62.5 nanoseconds.
+
+See Test 2 for a picture of the signal pulse and further discussion.
+
+=== Test 2: NEEDFORSPEED ISR Time ===
+As discussed above, this test involved:
+* Activating an ISR by bringing port 8 high,
+* Running 4 NOP instructions,
+* Bringing port 8 low.
+Assuming that all the NOP instructions are executed before entering the ISR (see the
+discussion in Test 1), port 8 will be brought low in the main sketch immediately upon
+return of the ISR.
+
+The sketch's loop code looked like this:
+<pre>
+  PININTERRUPT_ON;
+  _NOP();
+  _NOP();
+  _NOP();
+  _NOP();
+  PININTERRUPT_OFF;
+</pre>
+
+The ISR code looked like this:
+<pre>
+#define INTERRUPT_FLAG_PIN8 myvariable_pin8
+...
+ISR(PORTB_VECT) {
+  uint8_t current;
+  uint8_t interruptMask;
+  uint8_t changedPins;
+  uint8_t tmp;
+
+  current=PINB;
+  changedPins   = portSnapshotB ^ current;
+  tmp           = risingPinsPORTB & current;
+  interruptMask = fallingPinsPORTB & ~current;
+  interruptMask = interruptMask | tmp;
+  interruptMask = changedPins & interruptMask;
+  interruptMask = PCMSK0 & interruptMask;
+
+  portSnapshotB = current;
+
+  if (interruptMask & _BV(0)) INTERRUPT_FLAG_PIN8++;
+}
+</pre>
+
+The signal pulse looked like this:
+http://s6.postimg.org/i3zxa0gup/3_hispeed_pin_change_interrupt.png
+This is a closeup of the end of the signal:
+http://s6.postimg.org/cidi5yg5t/2_hispeed_pin_change_interrupt.png
+Here we can see that the duration of the ISR, including preamble, postamble, and necessary delay
+to recognize the interrupt(ie, _NOP() statements), was 4.78 microseconds.
+
+=== Test 3: EnableInterrupt, Normal Mode ===
+To compare the benefits of the HiSpeed mode, we run the sketch without #define'ing NEEDFORSPEED.
+Thus, the ISR will run the following code:
+<pre>
+void incrementMyVariable() {
+  THEINTERRUPTVARIABLE++;
+}
+</pre>
+where <code>THEINTERRUPTVARIABLE</code> is defined in a macro as <code>myvariable_pin8</code>,
+a variable of type <code>uint8_t</code>. The actual ISR that runs is:
+<pre>
+ISR(PORTB_VECT) {
+  uint8_t current;
+  uint8_t interruptMask;
+  uint8_t changedPins;
+  uint8_t tmp;
+
+  current=PINB;
+  changedPins   = portSnapshotB ^ current;
+  tmp           = risingPinsPORTB & current;
+  interruptMask = fallingPinsPORTB & ~current;
+  interruptMask = interruptMask | tmp;
+  interruptMask = changedPins & interruptMask;
+  interruptMask = PCMSK0 & interruptMask;
+
+  portSnapshotB = current;
+
+  if (interruptMask == 0) goto exitPORTBISR; // get out quickly if not interested.
+  if (interruptMask & _BV(0)) portBFunctions.pinZero();
+  if (interruptMask & _BV(1)) portBFunctions.pinOne();
+  if (interruptMask & _BV(2)) portBFunctions.pinTwo();
+  if (interruptMask & _BV(3)) portBFunctions.pinThree();
+  if (interruptMask & _BV(4)) portBFunctions.pinFour();
+  if (interruptMask & _BV(5)) portBFunctions.pinFive();
+  if (interruptMask & _BV(6)) portBFunctions.pinSix();
+  if (interruptMask & _BV(7)) portBFunctions.pinSeven();
+  exitPORTBISR: return;
+}
+</pre>
+Arduino pin 8 on the ATmega328 is PB0, so portBFunctions.pinZero() was assigned to incrementMyVariable() and it
+will be the function that runs, although all the other if statements are subsequently checked as well.
+
+The results are shown here:
+http://s6.postimg.org/qeh543n0x/6_normal_enableinterrupt_pin_change.png . Here we zoom into the
+trailing part of the pulse, with the transition to low measured at time T: 8.56 microseconds:
+http://s6.postimg.org/q6ti7lc29/5_normal_enableinterrupt_pin_change.png
+Thus the additional code to call the user's function, plus the additional if statements, added almost 4 microseconds
+to the total ISR time.
+
+=== Test 4: PinChangeInt Comparison ===
+By comparison, I would like to compare the EnableInterrupt library to the old PinChangeInt
+library found at https://github.com/GreyGnome/PinChangeInt . The same function call is used
+as in Test 3. The PinChangeInt code was written using C++ and its ISR depends on C++
+PORT objects and a linked list of pin objects; I would expect it to be significantly slower.
+
+Here is what the ISR looks like, edited for brevity. The PCintPort::PCint code is a method defined
+for each PORT object (represented by the PCintPort class in code).
+
+<pre>
+void PCintPort::PCint() {
+
+        uint8_t pcifr;
+        while (true) {
+
+            PCintPin* p = firstPin;
+            uint8_t changedPins = (PCintPort::curr ^ lastPinView) &
+                                  ((portRisingPins & PCintPort::curr ) | ( portFallingPins & ~PCintPort::curr ));
+            while (p) {
+                // Trigger interrupt if the bit is high and it's set to trigger on mode RISING or CHANGE
+                // Trigger interrupt if the bit is low and it's set to trigger on mode FALLING or CHANGE
+                if (p->mask & changedPins) {
+                    PCintPort::arduinoPin=p->arduinoPin;
+                    p->PCintFunc(); 
+                }           
+                p=p->next;  
+            }       
+            pcifr = PCIFR & PCICRbit;
+            if (pcifr == 0) break;
+            PCIFR |= PCICRbit;
+            PCintPort::curr=portInputReg;
+       }
+}
+</pre>
+
+The result is shown here: http://s6.postimg.org/rkl52wbbl/7_pinchangeint.png . We zoom into the trailing
+part here: http://s6.postimg.org/zc1v1gfgx/8_pinchangeint.png , with the transition to low measured at time
+T: 12.88 microseconds. Thus this added over 4 microseconds to the total ISR time, above the EnableInterrupt
+library's normal mode ISR. The EnableInterrupt library demonstrates a significant speedup.
+
+=== Test 5: External Interrupt in the EnableInterrupt library ===
+External interrupts in the Arduino are called "normal" or "high speed" interrupts. This is because
+the interrupt system is set to trigger on the desired transition/level in hardware: either RISING,
+FALLING, or CHANGE, or LOW value. By the time your ISR is called, you already know which pin
+triggered the interrupt and you know what the transition type was. The tradeoff is that the number
+of External interrupts is limited.
+
+By default the library will utilize an External interrupt on any pin that supports them. Across
+the ATmega CPU landscape used on the Arduino, there is one chip type- the ATmega168/328- that shares
+interrupt types on Arduino Uno pins 2 and 3. For these, the programmer can choose the interrupt type
+to use by ORing the pin number with the PINCHANGEINTERRUPT macro (0x80 in Hex) to pick Pin Change
+interrupts. Otherwise, External interrupts will be preferred. These are the only pins on which this
+choice applies. This choice is not necessary or available on the Leonardo or Yun, or on the
+ATmega2560-based Arduinos like the Mega2560.
+
+In any event, let's see how much faster External interrupts are over Pin Change interrupts. The ISR
+code is much different:
+
+<pre>
+#define INTERRUPT_FLAG_PIN2 myvariable_pin2
+...
+
+ISR(INT0_vect) {
+  INTERRUPT_FLAG_PIN2++;
+}
+</pre>
+
+Notice there is no code necessary to select the Pin number or the mode. Each External interrupt ISR
+applies to only a single pin, and the mode is chosen ahead of time so the programmer is aware of what
+sort of transition triggered the ISR. This should be significantly faster, and indeed the results
+show this: http://s6.postimg.org/uovszos41/9_hispeed_external.png
+
+Also note that in this snapshot the grid is 500ns long in the x-direction, so the total length if
+the ISR is less than 2.5 microseconds. This is an excellent speed increase and a big win over the
+original PinChangeInt code; even over the EnableInterrupt library in normal mode. If you need to track
+signals that are in the hundreds of kilohertz range this would be the mode to use. But the signal
+should still be significantly under 400 khz (1 / 2.5 microseconds) so as to not starve the main loop.
+
+
+== Conclusion ==
+The EnableInterrupt library is a significant advancement over the (relatively) popular PinChangeInt
+library in both speed and ease of use. It encompasses not only Pin Change interrupts but
+External interrupts, and it can be used on the Arduino Due as well, thus providing a consistent
+API over all interrupt types on all Arduino platforms. The HiSpeed mode presents a great speed
+improvement over the normal library functionality if the programmer is willing to accept the
+tradeoffs presented by using this technique.
