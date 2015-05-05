@@ -1,36 +1,33 @@
 = HiSpeed Mode =
-[[images/0_short_pulse.png]]
 == Introduction ==
 At times we want to respond immediately to asynchronous signals on our microcontroller's pins.
-Perhaps we can't wait for a running program to attend to a periodic signal; we want to make sure
+Perhaps we can't wait for a running program to attend to a periodic signal and we want to make sure
 that when we receive an event it is acknowledged or flagged without delay. Or we may not want
-to pollute our main code with polling routines that query the pins; this introduces design
-challenges such as guaranteeing the polling frequency, and compensating for a missed signal.
-Thus all or nearly all computer chips today have an interrupt system built into them.
+to pollute our main code with polling routines that query the pins which would introduce design
+challenges or bugs. Thus all or nearly all computer chips today have an interrupt system built
+into them. Interrupts allow the main routine to be stopped at any point and a specialized routine
+called an Interrupt SubRoutine (ISR) is run.
 
-Ideally there will be no latency between the signal and the interrupt subroutine (ISR) reponse.
+Ideally there will be no latency between the signal and the ISR reponse.
 However, in real electronic circuits there is always some latency- at the very least in
 gate propogation delay (the amount of time it takes for a signal to get from input to output of
-a gate; this is always greater than zero). But in microprocessors latency may be significantly
-longer than simple propagation delay, mostly having to do with the synchronization of its
-internal circuitry.
+a gate). But in microprocessors latency may be significantly longer than simple propagation delay,
+mostly having to do with the synchronization of its internal circuitry.
 
-But in the case of the ATmega processors used in the Arduino we have additional issues.
+In the case of the ATmega processors used in the Arduino we have additional issues.
 When an interrupt occurs, the interrupt subroutine (ISR) must save the contents of all the
-CPU registers that it is going to use. Additionally the compiler inserts other boilerplate
+CPU registers that it is going to- or may- use. Additionally the compiler inserts other boilerplate
 code that takes yet more time. On higher-end (that is, larger, faster, and more expensive)
-processors this is handled in the hardware but in the ATmega Arduinos the software-
-that is, your software, used in your sketch, whether you program your own ISR or use a library- 
-handles the housekeeping. And this takes time.
-
-In short: Interrupts can happen at any time, at any place in your running code. To guarantee
-your program can pick up where it left off, the compiler saves the processor's state. And
-"state", to the CPU, means "the values in all used registers".
+processors this is handled in the hardware but in the ATmega Arduinos the software handles
+the housekeeping. By software I mean the software used in your sketch, whether you program
+your own ISR or use a library. It may not be obvious but it's compiled in there and it takes time.
 
 Although valuable and necessary, this saving action is overhead. It is best to minimize it-
 to keep it as short as possible. This is difficult in a general-purpose library which calls
-functions that are not known ahead of time.
+subfunctions that are not known ahead of time. However, by limiting the functions in an ISR
+we can allow the compiler to optimize the overhead and thus reduce ISR time.
 
+== Goal ==
 We endeavor to speed up ISRs by instead of calling subfunctions from within them, simply
 incrementing a variable of the programmer's choice which can be queried later. This
 limits the number of registers needed to be saved and restored and speeds up the ISR.
@@ -38,9 +35,9 @@ limits the number of registers needed to be saved and restored and speeds up the
 == NEEDFORSPEED ==
 The EnableInterrupt library has a mode whereby the ISRs do not call a user-defined subroutine
 but instead increment a chosen variable. This is called "HiSpeed mode". Tests show that this
-greatly increases the speed of the ISRs. Here are typical values:
+greatly increases the speed of the ISRs. Here are typical results:
 
-For the EnableInterrupt library, on a single Pin Change Interrupt pin calling a single function
+For the EnableInterrupt library, on a single Pin Change interrupt pin calling a single function
 that increments a volatile variable (ie, one stored in static RAM) on the ATmega328p processor,
 it took:
 * 8.4 microseconds
@@ -133,7 +130,7 @@ After 3 NOP's were inserted the code looked like this:
   PININTERRUPT_OFF;
 </pre>
 (the _NOP() being converted to assembly language NOP instructions) and the pulse looked like this:
-[[File:Short Pulse.png|320px|link=http://s6.postimg.org/u9p4kevkh/0_short_pulse.png]]
+[[images/0_short_pulse.png]]
 
 Finally, a fourth NOP was added and suddenly the signal went from a few hundred nanoseconds long
 to microseconds in length. We have found the approximate minimal duration of a signal on a
@@ -185,9 +182,9 @@ ISR(PORTB_VECT) {
 </pre>
 
 The signal pulse looked like this:
-http://s6.postimg.org/i3zxa0gup/3_hispeed_pin_change_interrupt.png
+[[images/3_hispeed_pin_change_interrupt.png]]
 This is a closeup of the end of the signal:
-http://s6.postimg.org/cidi5yg5t/2_hispeed_pin_change_interrupt.png
+[[images/2_hispeed_pin_change_interrupt.png]]
 Here we can see that the duration of the ISR, including preamble, postamble, and necessary delay
 to recognize the interrupt(ie, _NOP() statements), was 4.78 microseconds.
 
@@ -234,11 +231,12 @@ Arduino pin 8 on the ATmega328 is PB0, so portBFunctions.pinZero() was assigned 
 will be the function that runs, although all the other if statements are subsequently checked as well.
 
 The results are shown here:
-http://s6.postimg.org/qeh543n0x/6_normal_enableinterrupt_pin_change.png . Here we zoom into the
-trailing part of the pulse, with the transition to low measured at time T: 8.56 microseconds:
-http://s6.postimg.org/q6ti7lc29/5_normal_enableinterrupt_pin_change.png
-Thus the additional code to call the user's function, plus the additional if statements, added almost 4 microseconds
-to the total ISR time.
+[[images/6_normal_enableinterrupt_pin_change.png]].
+Here we zoom into the trailing part of the pulse, with the transition to low measured at
+time T: 8.56 microseconds:
+[[images/5_normal_enableinterrupt_pin_change.png]].
+Thus the additional code to call the user's function, plus the additional if statements, added
+almost 4 microseconds to the total ISR time.
 
 === Test 4: PinChangeInt Comparison ===
 By comparison, I would like to compare the EnableInterrupt library to the old PinChangeInt
@@ -275,9 +273,11 @@ void PCintPort::PCint() {
 }
 </pre>
 
-The result is shown here: http://s6.postimg.org/rkl52wbbl/7_pinchangeint.png . We zoom into the trailing
-part here: http://s6.postimg.org/zc1v1gfgx/8_pinchangeint.png , with the transition to low measured at time
-T: 12.88 microseconds. Thus this added over 4 microseconds to the total ISR time, above the EnableInterrupt
+The result is shown here: [[images/7_pinchangeint.png]]
+We zoom into the trailing edge here:
+[[images/8_pinchangeint.png]]
+with the transition to low measured at time T, the value is: 12.88 microseconds. Thus this added
+over 4 microseconds to the total ISR time, above the EnableInterrupt
 library's normal mode ISR. The EnableInterrupt library demonstrates a significant speedup.
 
 === Test 5: External Interrupt in the EnableInterrupt library ===
@@ -310,7 +310,7 @@ ISR(INT0_vect) {
 Notice there is no code necessary to select the Pin number or the mode. Each External interrupt ISR
 applies to only a single pin, and the mode is chosen ahead of time so the programmer is aware of what
 sort of transition triggered the ISR. This should be significantly faster, and indeed the results
-show this: http://s6.postimg.org/uovszos41/9_hispeed_external.png
+show this: [[images/9_hispeed_external.png]]
 
 Also note that in this snapshot the grid is 500ns long in the x-direction, so the total length if
 the ISR is less than 2.5 microseconds. This is an excellent speed increase and a big win over the
