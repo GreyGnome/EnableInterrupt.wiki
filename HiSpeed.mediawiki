@@ -130,6 +130,7 @@ After 3 NOP's were inserted the code looked like this:
   PININTERRUPT_OFF;
 </pre>
 (the _NOP() being converted to assembly language NOP instructions) and the pulse looked like this:
+
 [[images/0_short_pulse.png]]
 
 Finally, a fourth NOP was added and suddenly the signal went from a few hundred nanoseconds long
