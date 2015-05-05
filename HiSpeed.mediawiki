@@ -1,4 +1,5 @@
 = HiSpeed Mode =
+[[images/0_short_pulse.png]]
 == Introduction ==
 At times we want to respond immediately to asynchronous signals on our microcontroller's pins.
 Perhaps we can't wait for a running program to attend to a periodic signal; we want to make sure
