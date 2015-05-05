@@ -39,10 +39,9 @@ greatly increases the speed of the ISRs. Here are typical results:
 
 For the EnableInterrupt library, on a single Pin Change interrupt pin calling a single function
 that increments a volatile variable (ie, one stored in static RAM) on the ATmega328p processor,
-it took:
+it took (note that that is the default (non-HiSpeed) mode of the library):
 * 8.4 microseconds
-Note that that is the default (non-HiSpeed) mode of the library. With HiSpeed mode on, the
-same pin incrementing its volatile variable took:
+With HiSpeed mode on, the same pin incrementing its volatile variable took:
 * 4.8 microseconds
 Switching to an External Interrupt pin took:
 * 2.4 microseconds
@@ -53,18 +52,9 @@ These measurements were taken by oscilloscope, and measured from the moment the 
 the very first instruction following the interrupt's return.
 
 == Test method ==
-A sketch called "HiSpeedTest.ino" was used to measure interrupt timing. This script was run on
-an Arduino Duemilanove platform. It defines pin 8 as the interrupt pin for Pin Change Interrupt
-tests. Pin 2 was used for the External Interrupt test. There are a number of macros that were
-used to control the sketch:
-* The <code>OLDLIBRARY</code> macro if defined includes the PinChangeInt library
-rather than the EnableInterrupt library.
-* One of the <code>THEINTERRUPTPIN8</code> or <code>THEINTERRUPTPIN2</code> macros were defined
-to control which pin was the pin under test. All pins on the ATmega328p are available as
-Pin Change interrupt pins; pin 2 is also defineable as an External Interrupt pin and the
-EnableInterrupt library will utilize External interrupts by default on any pin which supports them.
-Note that External interrupts are not supported by the PinChangeInt library so defining
-<code>THEINTERRUPTPIN2</code> is not possible when using that library.
+A sketch called "HiSpeedTest.ino" was used to measure interrupt timing. This script was run on an Arduino Duemilanove platform. It defines pin 8 as the interrupt pin for Pin Change Interrupt tests. Pin 2 was used for the External Interrupt test. There are a number of macros that were used to control the sketch:
+* The <code>OLDLIBRARY</code> macro if defined includes the PinChangeInt library rather than the EnableInterrupt library.
+* One of the <code>THEINTERRUPTPIN8</code> or <code>THEINTERRUPTPIN2</code> macros were defined to control which pin was the pin under test. All pins on the ATmega328p are available as Pin Change interrupt pins; pin 2 is also defineable as an External Interrupt pin and the EnableInterrupt library will utilize External interrupts by default on any pin which supports them.  Note that External interrupts are not supported by the PinChangeInt library so defining <code>THEINTERRUPTPIN2</code> is not possible when using that library.
 
 Within the sketch, depending on which macros were defined, the appropriate code is compiled and run.
 The oscilloscope is attached to the proper pin, which is configured to be at LOW level.
@@ -74,27 +64,27 @@ PORT. That C code compiles to an <code>sbi</code> assembly language instruction 
 fraction of the ISR's timing.
 
 After the interrupt returns, within <code>loop()</code> the pin is changed to LOW level by
-setting the proper pin on the proper PORT. That C code compiles to an <code>cbi</code> assembly
+setting the proper pin on the chosen PORT. That C code compiles to a <code>cbi</code> assembly
 language instruction which takes 1 clock cycle to run. Therefore the timing results are again
 within +62.5/-0 nanoseconds.
 
 The section of code which performs the pin state changes looks like the following:
 
-	PININTERRUPT_ON;
-	_NOP();
-	_NOP();
-	_NOP();
-	#if defined THEINTERRUPTPIN8
-	_NOP();
-	#else
-      	
-	#endif
-	PININTERRUPT_OFF;
+    PININTERRUPT_ON;
+    _NOP();
+    _NOP();
+    _NOP();
+    #if defined THEINTERRUPTPIN8
+    _NOP();
+    #else
+    
+    #endif
+    PININTERRUPT_OFF;
 
 Perusing of the assembly language output of the ISR showed that it should take some number of
 microseconds to enter and exit. Upon first testing the sketch, with code like this:
-	PININTERRUPT_ON;
-	PININTERRUPT_OFF;
+    PININTERRUPT_ON;
+    PININTERRUPT_OFF;
 ...which is an sbi and cbi of the PORT's pin, I could see a 62.5 ns pulse. Other code in the
 loop printed the value of the interrupt counter variable, and it remained at 0.
 Obviously the loop's was performing but the interrupt was not getting called. Therefore, I inserted
