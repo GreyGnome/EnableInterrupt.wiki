@@ -1,5 +1,4 @@
-= HiSpeed Mode =
-== Introduction ==
+= HiSpeed Mode, Introduction =
 At times we want to respond immediately to asynchronous signals on our microcontroller's pins.
 Perhaps we can't wait for a running program to attend to a periodic signal and we want to make sure
 that when we receive an event it is acknowledged or flagged without delay. Or we may not want
@@ -27,12 +26,12 @@ to keep it as short as possible. This is difficult in a general-purpose library 
 subfunctions that are not known ahead of time. However, by limiting the functions in an ISR
 we can allow the compiler to optimize the overhead and thus reduce ISR time.
 
-== Goal ==
+= Goal =
 We endeavor to speed up ISRs by instead of calling subfunctions from within them, simply
 incrementing a variable of the programmer's choice which can be queried later. This
 limits the number of registers needed to be saved and restored and speeds up the ISR.
 
-== NEEDFORSPEED ==
+= NEEDFORSPEED =
 The EnableInterrupt library has a mode whereby the ISRs do not call a user-defined subroutine
 but instead increment a chosen variable. This is called "HiSpeed mode". Tests show that this
 greatly increases the speed of the ISRs. Here are typical results:
@@ -51,7 +50,7 @@ calling the same function as the default EnableInterrupt library mode took:
 These measurements were taken by oscilloscope, and measured from the moment the signal changes to
 the very first instruction following the interrupt's return.
 
-== Test method ==
+= Test method =
 A sketch called "HiSpeedTest.ino" was used to measure interrupt timing. This script was run on an Arduino Duemilanove platform. It defines pin 8 as the interrupt pin for Pin Change Interrupt tests. Pin 2 was used for the External Interrupt test. There are a number of macros that were used to control the sketch:
 * The <code>OLDLIBRARY</code> macro if defined includes the PinChangeInt library rather than the EnableInterrupt library.
 * One of the <code>THEINTERRUPTPIN8</code> or <code>THEINTERRUPTPIN2</code> macros were defined to control which pin was the pin under test. All pins on the ATmega328p are available as Pin Change interrupt pins; pin 2 is also defineable as an External Interrupt pin and the EnableInterrupt library will utilize External interrupts by default on any pin which supports them.  Note that External interrupts are not supported by the PinChangeInt library so defining <code>THEINTERRUPTPIN2</code> is not possible when using that library.
@@ -70,8 +69,8 @@ within +62.5/-0 nanoseconds.
 
 See the tests, below, for code samples which demonstrate these algorithms.
 
-== Test Results ==
-=== Test 1: Ensuring the ISR is Triggered ===
+= Test Results =
+== Test 1: Ensuring the ISR is Triggered ==
 Initially, the code in <code>loop()</code> which triggered the interrupt looked like this:
 <pre>
 PININTERRUPT_ON;
@@ -116,7 +115,7 @@ Thus we have found the approximate minimal duration of a signal on a Pin Change 
 
 See Test 2 for a picture of the signal pulse including interrupt, and further discussion.
 
-=== Test 2: NEEDFORSPEED ISR Time ===
+== Test 2: NEEDFORSPEED ISR Time ==
 As discussed above, this test involved:
 * Activating an ISR by bringing port 8 high,
 * Running 4 NOP instructions,
@@ -168,9 +167,10 @@ This is a closeup of the end of the signal:
 [[images/2_hispeed_pin_change_interrupt.png]]
 
 Here we can see that the duration of the ISR, including preamble, postamble, and necessary delay
-to recognize the interrupt(ie, _NOP() statements), was 4.78 microseconds.
+to recognize the interrupt(ie, _NOP() statements), was 4.78 microseconds (see the orange "T"
+in the lower right-hand corner)..
 
-=== Test 3: EnableInterrupt, Normal Mode ===
+== Test 3: EnableInterrupt, Normal Mode ==
 To compare the benefits of the HiSpeed mode, we run the sketch without #define'ing NEEDFORSPEED.
 Thus, the ISR will run the following code:
 <pre>
@@ -224,7 +224,7 @@ time T: 8.56 microseconds:
 Thus the additional code to call the user's function, plus the additional if statements, added
 almost 4 microseconds to the total ISR time.
 
-=== Test 4: PinChangeInt Comparison ===
+== Test 4: PinChangeInt Comparison ==
 By comparison, I would like to compare the EnableInterrupt library to the old PinChangeInt
 library found at https://github.com/GreyGnome/PinChangeInt . The same function call is used
 as in Test 3. The PinChangeInt code was written using C++ and its ISR depends on C++
@@ -268,7 +268,7 @@ with the transition to low measured at time T, the value is: 12.88 microseconds.
 over 4 microseconds to the total ISR time, above the EnableInterrupt
 library's normal mode ISR. The EnableInterrupt library demonstrates a significant speedup.
 
-=== Test 5: External Interrupt in the EnableInterrupt library ===
+== Test 5: External Interrupt in the EnableInterrupt library ==
 External interrupts in the Arduino are called "normal" or "high speed" interrupts. This is because
 the interrupt system is set to trigger on the desired transition/level in hardware: either RISING,
 FALLING, or CHANGE, or LOW value. By the time your ISR is called, you already know which pin
@@ -309,7 +309,7 @@ signals that are in the hundreds of kilohertz range this would be the mode to us
 should still be significantly under 400 khz (1 / 2.5 microseconds) so as to not starve the main loop.
 
 
-== Conclusion ==
+= Conclusion =
 The EnableInterrupt library is a significant advancement over the (relatively) popular PinChangeInt
 library in both speed and ease of use. It encompasses not only Pin Change interrupts but
 External interrupts, and it can be used on the Arduino Due as well, thus providing a consistent
