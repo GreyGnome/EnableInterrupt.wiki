@@ -72,7 +72,7 @@ See the tests, below, for code samples which demonstrate these algorithms.
 
 == Test Results ==
 === Test 1: Ensuring the ISR is Triggered ===
-Initially, the code looked like this:
+Initially, the code in <code>loop()</code> which triggered the interrupt looked like this:
 <pre>
 PININTERRUPT_ON;
 PININTERRUPT_OFF;
