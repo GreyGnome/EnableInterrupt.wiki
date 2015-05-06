@@ -63,37 +63,12 @@ PORT. That C code compiles to an <code>sbi</code> assembly language instruction 
 1 clock cycle to run. Therefore the timing results are within +62.5/-0 nanoseconds, which is a small
 fraction of the ISR's timing.
 
-
 After the interrupt returns, within <code>loop()</code> the pin is changed to LOW level by
 setting the proper pin on the chosen PORT. That C code compiles to a <code>cbi</code> assembly
 language instruction which takes 1 clock cycle to run. Therefore the timing results are again
 within +62.5/-0 nanoseconds.
 
-The section of code which performs the pin state changes looks like the following:
-<pre>
-#define PININTERRUPT_ON PORTB |= (1 << PB0)
-#define PININTERRUPT_OFF PORTB &= ~(1 << PB0)
-
-...
-
-//(in loop...)
-PININTERRUPT_ON;
-_NOP();
-_NOP();
-_NOP();
-#if defined THEINTERRUPTPIN8
-_NOP();
-#else
-
-#endif
-PININTERRUPT_OFF;
-</pre>
-
-Upon first testing the sketch, with code like this:
-<pre>
-    PININTERRUPT_ON;
-    PININTERRUPT_OFF;
-</pre>
+See the tests, below, for code samples which demonstrate these algorithms.
 
 == Test Results ==
 === Test 1: Ensuring the ISR is Triggered ===
@@ -102,7 +77,7 @@ Initially, the code looked like this:
 PININTERRUPT_ON;
 PININTERRUPT_OFF;
 </pre>
-which are again defined as:
+which are defined as:
 <pre>
 PORTB |= (1 << PB0);
 PORTB &= ~(1 << PB0);
