@@ -48,12 +48,11 @@ the INTERRUPT_FLAG_PINxx definitions:
 </pre>
 
 In <code>setup()</code>, you will probably want to set the pin as an input, and you may want to turn
-on the INPUT_PULLUP resistor:
+on the INPUT_PULLUP resistor. Here "pin" represents an actual number, or A0, or SCK, etc.:
 <pre>
 pinMode(pin, INPUT_PULLUP);
 </pre>
-(see http://www.arduino.cc/en/Tutorial/DigitalPins). Here "pin" represents an actual number, or A0, or SCK,
-etc. Now include
+(see http://www.arduino.cc/en/Tutorial/DigitalPins). Now include
 <pre>
 enableInterruptFast(pin, mode)
 </pre>
