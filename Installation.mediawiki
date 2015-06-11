@@ -3,6 +3,9 @@ The EnableInterrupt code is delivered in a zip file with associated examples and
 To download it, see https://github.com/GreyGnome/EnableInterrupt/wiki/Download.
 Here's how to install it.
 
+NOTE: Arduino 1.6.4 sports a new and much easier way to include libraries. I plan to support this
+method but at the time of this writing I only support the old fashioned way, described here.
+
 = Howto =
 Go to your Arduino's libraries folder. Look in your Arduino IDE for the library path, if you don't know it. To do so, open up the '''Preferences''' menu item and look at the '''Sketchbook''' location entry. The libraries path will be in the libraries directory beneath the Sketchbook location.
 
@@ -19,27 +22,40 @@ This will install the following files and directories:
 <source>EnableInterrupt/NOTICE 
  EnableInterrupt/README.md 
  EnableInterrupt/LICENSE 
- EnableInterrupt/EnableInterrupt.h 
+ EnableInterrupt/EnableInterrupt.h    (the main .h file. Include this in your sketch.)
+ EnableInterrupt/ei_*.h               (a number of files included by the main .h file)
  ByteBuffer/ByteBuffer.h 
  ByteBuffer/ByteBuffer.cpp 
- EnableInterrupt/examples/EnableInterruptTest/EnableInterruptTest.ino 
- EnableInterrupt/examples/Simple/Simple.ino 
- EnableInterrupt/examples/Simple/Makefile 
- EnableInterrupt/examples/AllPins2560/Makefile 
- EnableInterrupt/examples/AllPins2560/AllPins2560.ino 
- EnableInterrupt/examples/AllPins328/Makefile 
- EnableInterrupt/examples/AllPins328/AllPins328.ino 
+ EnableInterrupt/examples/<a number of subdirectories, including .ino files and Makefiles>
 </source>
 
-If you're a beginner, don't worry about the Makefile's.
+If you're a beginner, don't worry about the Makefiles.
 
 == Files ==
-
+This is the only file used directly by the library. In regular C++ projects the .h file would be broken out
+into .h and .cpp, but we put everything in the single file so it can be included in other libraries.
+The other files are for support, testing, and examples.
 <source>
 EnableInterrupt/EnableInterrupt.h
 </source>
 
-This is the only file used by the library. In regular C++ projects the .h file would be broken out
-into .h and .cpp, but we put everything in the single file so it can be included in other libraries.
-The other files are for support, testing, and examples.
-
+These files are included by the EnableInterrupt.h file. Again, I expect the purists (or merely the neat and
+tidy) to scoff, but I found it much easier to manage all the #ifdef's and different chip types by splitting out
+some of the code into separate included files. All of this code is called from the library itself; there is
+no code necessary outside of the library in here:
+<source>
+ei_External1284.h
+ei_External2560.h
+ei_External328.h
+ei_ExternalLeonardo.h
+ei_PinChange1284.h
+ei_PinChange2560.h
+ei_PinChange328.h
+ei_PinChangeLeonardo.h
+ei_porta_speed.h
+ei_portb_speed.h
+ei_portc_speed.h
+ei_portd_speed.h
+ei_portj_speed.h
+ei_portk_speed.h
+</source>

@@ -5,7 +5,7 @@ Compare the instructions below to the code in that file.
 
 To use the library:
 
-To attach an interrupt to your Arduino Pin, calling your function "userFunc", and acting on
+To attach an interrupt to your Arduino or 1284 Pin, calling your function "userFunc", and acting on
 the "mode", which is a change in the pin's state; either RISING or FALLING or CHANGE:
 
 At the top of your sketch, include:
@@ -29,6 +29,7 @@ Pins that you can use are:
 * ATmega328- All, except pins 0 and 1 are not recommended and not tested.
 * ATmega2560- 10 - 15, 18 - 21, A8 - A15, SS, SCK, MOSI, MISO
 * Leonardo- 0, 1, 2, 3, 7, 8, 9, 10, 11, MISO, SCK, MOSI, SS (on 3rd party boards)
+* Mighty1284- All, except pins 0 and 1 are not recommended. This chip has not been tested.
 
 That's it. For an example of this, see the aforementioned Simple.ino sketch. You can play
 with it- choose a supported pin on your Arduino, and connect a pushbutton switch to it.
@@ -79,7 +80,7 @@ The arguments are:
 
 == What is an '''InterruptDesignator'''? ==
 Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
-You perform a bitwise "and" with the pin number and PINCHANGEINTERRUPT
+You perform a bitwise "or" with the pin number and PINCHANGEINTERRUPT
 to specify that you want to use a Pin Change Interrupt type of interrupt on those pins that
 support both Pin Change and External Interrupts. Otherwise, the library will choose whatever
 interrupt type (External, or Pin Change) normally applies to that pin,
@@ -106,16 +107,16 @@ that would be too expensive software-wise.
 
 === Why the Interrupt Designator is Not a Big Deal ===
 
-Believe it or not, the complexity is all because of pins 2 and 3 on the ATmega328-based
-Arduinos. Those are the only pins in the Arduino line that can share External or Pin Change
-Interrupt types. Otherwise, each pin only supports a single type of interrupt and the
-PINCHANGEINTERRUPT scheme changes nothing. This means you can ignore this whole discussion
-for ATmega2560- or ATmega32U4-based Arduinos.
+This complexity is all because of 2 pins 2 on the ATmega328-based Arduinos, and 3 pins on the
+ATmega-644 family of processors. Those are the only pins in the supported processors that can
+share External or Pin Change Interrupt types. Otherwise, each pin only supports a single type
+of interrupt and the PINCHANGEINTERRUPT scheme changes nothing. This means you can ignore this
+whole discussion for ATmega2560- or ATmega32U4-based Arduinos.
 
 == HiSpeed Mode ==
 
 The EnableInterrupt library tries to be fast, but ultimately there is going to be some
-necessary overhead when calling a user-defined subroutine which is only known at compile time.
+necessary overhead when calling a user-defined subroutine that is only known at compile time.
 The EnableInterrupt library has a mode whereby the ISRs do not call a user-defined subroutine
 but instead increment a chosen variable. This is called "HiSpeed mode". This
 limits the number of registers needed to be saved and restored and speeds up the ISR.
@@ -128,35 +129,44 @@ After you've perhaps gotten the Simple.ino sketch working on your system, it's t
 consider some of the nuances of the Arduino, especially of the Pin Change Interrupts.
 
 == ATmega Processor Interrupt Types ==
-Note that the ATmega processor at the heart of the Arduino Uno/Mega2560/Leonardo
-has two different kinds of interrupts: “external”, and “pin change”.
-For the list of available interrupt pins and their interrupt types, see the
+Note that the ATmega processors supported by this library have two different kinds of
+interrupts: “external”, and “pin change”. For the list of available interrupt pins and their
+interrupt types, see the
 PORT / PIN BESTIARY, below.
 
 The Due only has a single type of interrupt, but it is superior to the ATmega chip's
-interrupt system in every significant way.
+interrupt system in every significant way. This interrupt is somewhat analagous to the
+external interrupt type, but it carries less overhead, offers an additional interrupt on HIGH
+level, and includes other functionality such as interrupt priority. Such features are not
+covered by this library (only interrupt on HIGH).
 
 == External Interrupts ==
 There are a varying number of external interrupt pins on the different ATmega
 processors. The Uno supports only 2 and they are mapped to Arduino pins 2 and 3.
-The 2560 supports 6 usable, and the Leonardo supports 5. These interrupts can be
-set to trigger on RISING, or FALLING, or both ("CHANGE") signal levels, or on
-LOW level. The triggers are interpreted by hardware, so by the time your user
-function is running, you know exactly which pin interrupted at the time of the
-event, and how it changed. On the other hand, as mentioned there are a limited
-number of these pins, especially on the Arduino Uno (and others like it which
-use the ATmega328p processor).
+The 644/1284 support 3. The 2560 supports 6 usable, and the Leonardo supports 5.
+These interrupts can be set to trigger on RISING, or FALLING, or both ("CHANGE")
+signal levels, or on LOW level. The triggers are interpreted by hardware, so by the
+time your user function is running, you know exactly which pin interrupted at the
+time of the event, and how it changed. On the other hand, as mentioned there are a
+limited number of these pins.
 
 == Pin Change Interrupts ==
-Many of the interrupt pins on the ATmega processor used in the Uno,
-Leonardo, and ATmega2560 are "Pin Change Interrupt pins". This means that in
-the hardware, the pins '''only''' trigger on CHANGE, and a number of pins that share
-a "Port" share a single interrupt subroutine. There are a total of 3 of these
-subroutines on the Arduino Uno, and these subroutines may trigger if any one of up to 8 pins
-changes.
+Many of the interrupt pins on the ATmega processor used on all but the Arduino Due
+are "Pin Change Interrupt pins". This means that in the hardware, the pins '''only'''
+trigger on CHANGE, and a number of pins that share a "Port" share a single interrupt
+subroutine. For example, there are a total of 3 of these subroutines on the Arduino Uno.
+There is one subroutine for Port B, one for Port C, and one for Port D. There are
+6 Port C pins (the A0 through A5 pins), and if Pin Change interrupts are enabled
+on those pins then if any of them change in any direction the single interrupt
+subroutine that serves those ports is called. It is not all bad, though, because you
+have to enable each pin that you wish to respond to Pin Change interrupts. So if you
+enable an interrupt on A0, the chip won't uselessly interrupt the other pins A1-A5.
+But the point is, if you enable an interrupt on A0 and any one or more of the other
+Analog pins, a single routine serves all of them.
 
-But the EnableInterrupt library makes
-these interrupt types appear normal, so that '''each''' pin can support RISING or
+But the EnableInterrupt library makes these interrupt types appear normal by creating
+the single interrupt routine to call a user-defined interrupt routine, so that
+'''each''' pin can individually support RISING or
 FALLING as well as CHANGE, and '''each'''
 pin can support its own user-defined interrupt subroutine- every usable
 pin on the processor can get its own interrupt subroutine (see AllPins328.ino in the
@@ -173,10 +183,12 @@ Caveat Programmer.
 For an utterly engrossing overview of this issue see
 https://github.com/GreyGnome/EnableInterrupt/blob/master/Interrupt%20Timing.pdf
 
-On the Arduino Uno (and again, all 328p-based boards) ''only'', the pin change
-interrupts can be enabled on any or all of the pins. The two pins 2 and 3
-support ''either'' pin change or external interrupts. On 2560-based Arduinos,
-there are 18 pin change interrupt pins in addition to the 6 external interrupt
+On the Arduino Uno (and again, all 328p-based boards) and 644/1284-based systems,
+the pin change interrupts can be enabled on any or all of the pins. The two pins 2 and 3
+support ''either'' pin change or external interrupts. On the 644/1284-based
+systems, pin change interrupts are supported on all pins and external interrupts
+are supported on pins 2, 10, and 11. On 2560-based Arduinos, there are 18 pin change
+interrupt pins in addition to the 6 external interrupt
 pins. On the Leonardo there are 7 pin change interrupt pins in addition to the
 5 external interrupt pins. See PIN BESTIARY below for the pin numbers and other
 details.
@@ -187,10 +199,10 @@ of chips. Not only is it a 32 bit processor (vs. 8 on the ATmega), and its clock
 at 84 MHz, but its interrupt system is superior to that on the ATmega chips, even
 compared to External interrupts. This is because the Due's CPU stores the CPU register state
 automatically via hardware. On the ATmega chips the compiler must create a preamble and
-postamble in software to save all the registers that are in use by your sketch using
-push and pop instructions..  This is on the order of 17 instructions, and as each push and pop 
-is 2 cycles long, your ISR is going to be ''at least'' 4.2 microseconds long (17 * 2 *
-62.5 nanos, doubled again because we have both a pre- and post-amble).
+postamble in software to save all the registers that are in use by your sketch, using
+push and pop instructions..  To push the required registers is on the order of 17 instructions,
+and as each push and pop is 2 cycles long, your ISR is going to be ''at least'' 4.2 microseconds
+long (17 * 2 * 62.5 nanos, doubled again because we have both a pre- and post-amble).
 
 The Due's CPU needs to perform none of these pushes and pops- it saves the CPU state for you
 in hardware, thereby shortening the duration of an ISR by 4.2 microseconds before even
@@ -230,6 +242,13 @@ a special purpose on the Arduino, their use in this library has not been tested.
  External       | 0-3 and 7
  Pin Change     | 8-11 and SCK, MOSI, MISO, SS (SS on 3rd party boards)
 
+=== Might1284 / ATmega644/1284(P) ===
+
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 2 10 11
+ Pin Change     | 2-23 and A0-A7
+
 === Arduino Due ===
 
 All.
@@ -255,6 +274,7 @@ Pin     Interrupt               Pin     Interrupt       Pin     Interrupt
                                 12      PCINT4  PB4
                                 13      PCINT5  PB5
 </pre>
+
 
 === ATmega2560 ===
 
@@ -343,6 +363,40 @@ static const uint8_t MISO = 14;
 static const uint8_t SCK  = 15;
 // A0 starts at 18
 
+</pre>
+
+=== Might1284 / ATmega644/1284(P) ===
+
+See http://www.ot-hobbies.com/resource/ard-1284.htm for issues related to the ATmega644 family. 
+
+<pre>
+The following External Interrupts are available on the Mighty 1284:
+Mighty           
+  Pin*  PORT INT  ATmega644/1284 pin
+   2    PB2   2      3
+  10    PD2   0     16
+  11    PD3   1     17
+
+The following Pin Change Interrupts are available on the Mighty 1284:
+Mighty                                 Mighty           
+  Pin*  PORT PCINT ATmega644/1284 pin    Pin*  PORT PCINT ATmega644/1284 pin
+   0     PB0   8         1                15    PD7  31        21
+   1     PB1   9         2                16    PC0  16        22
+   2     PB2   2         3                17    PC1  17        23
+   3     PB3  11         4                18    PC2  18        24
+   4     PB4  12         5                19    PC3  19        25
+   5     PB5  13         6                20    PC4  20        26
+   6     PB6  14         7                21    PC5  21        27
+   7     PB7  15         8                22    PC6  22        28
+   8     PD0  24        14                23    PC7  23        29
+   9     PD1  25        15             31/A7    PA7   7        33
+  10     PD2  26        16             30/A6    PA6   6        34
+  11     PD3  27        17             29/A5    PA5   5        35
+  12     PD4  28        18             28/A4    PA4   4        36
+  13     PD5  29        19             27/A3    PA3   3        37
+  14     PD6  30        20             26/A2    PA2   2        38
+                                       25/A1    PA1   1        39
+                                       24/A0    PA0   0        40
 </pre>
 
 = LICENSE =

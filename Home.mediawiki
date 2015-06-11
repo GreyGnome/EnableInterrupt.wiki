@@ -3,25 +3,28 @@
 The EnableInterrupt library is a new Arduino interrupt library, designed for
 all versions of the Arduino- at this writing, the Uno (and other ATmega328p-based
 boards, like the mini), Due, Leonardo (and other ATmega32u4-based boards, like the
-Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK).
-It enables you to assign an interrupt to pins on your chip that support them,
+Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK), and
+also the non-Arduino 644/1284 processor, based on the Mighty 1284 project and files.
+See https://github.com/maniacbug/mighty-1284p.
+
+The library enables you to assign an interrupt to pins on your chip that support them,
 and presents a common interface to all supported chips. This means that on
 the Arduino Uno and Mega you don't give it an interrupt number, as per
 [http://arduino.cc/en/Reference/attachInterrupt attachInterrupt]. Rather, your
-first argument is a pin number of a pin that's supported on that chip (see the
+first argument is the pin number of a pin that's supported on that chip (see the
 [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary]
 on the [[Usage]] wiki page).
 
 See the [[Installation]] and [[Usage]] wiki pages for information on how to use the library.
-See the [[Download]] page to download the library, or simply go to bintray at
-https://bintray.com/greygnome/generic/EnableInterrupt/view#files .
+See the [[Download]] page to download the library, or simply 
+[https://bintray.com/greygnome/generic/EnableInterrupt/view#files go to bintray here].
 
-See more details below under USAGE. See the examples subdirectory in the
+See more details below. See the examples subdirectory in the
 distribution for examples of the library in action.
 
 '''Make sure to read the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#important-interrupt-types Important: Interrupt Types] wiki page.'''
 
-'''CAUTION: As we are dealing with an embedded processor with a small amount of memory, no error-checking is performed to ensure that you are using a supported pin. Caveat Programmer.'''
+'''CAUTION: As we are dealing with an embedded processor with a small amount of memory, little error-checking is performed (such as checking ensure that you are using a supported pin). Caveat Programmer.'''
 
 = Interrupts =
 == Description ==
@@ -43,7 +46,7 @@ then you're interested in a CHANGE of signal.
 
 == Available Pins ==
 On many of the Arduino boards only a certain number of pins support interrupts. For a
-list, see the wiki [[Usage]] page, the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary] section.
+list, see the wiki [[Usage]] page, the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary section].
 
 = How Do I Use It? =
 There are more details to be learned about interrupts, but those are the bare essentials.
