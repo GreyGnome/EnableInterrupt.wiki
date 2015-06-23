@@ -37,6 +37,9 @@ Put one terminal of the switch on Ground, the other on the pin, and observe the 
 Remember that switches are [http://www.allaboutcircuits.com/vol_4/chpt_4/4.html bouncy] so you will usually see
 a number interrupts for each switch press/release.
 
+== Use With Objects ==
+If you are a C++ programmer and enjoy working with objects, see the OOSimple.ino sketch in the examples folder.
+
 == Functions ==
 
  enableInterrupt- Enables interrupt on a selected Arduino pin.
