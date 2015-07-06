@@ -117,7 +117,7 @@ of interrupt and the PINCHANGEINTERRUPT scheme changes nothing. This means you c
 whole discussion for ATmega2560- or ATmega32U4-based Arduinos.
 
 == Saving Memory ==
-See [[SaveMemory]].
+You can define various preprocessor directives to save a few bytes (both static RAM and Flash). See [[SaveMemory]].
 
 == HiSpeed Mode ==
 
