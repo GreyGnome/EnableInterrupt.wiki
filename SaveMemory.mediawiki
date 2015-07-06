@@ -20,7 +20,7 @@ If you need a single interrupt on a Port B pin, that's only 2 bytes (a single fu
 Additionally you may find that this library conficts with other libraries (the SoftSerial library is a case in point). You may find that disabling one or more ISRs in this library enables you to use it with a conflicting library.
 
 = Howto =
-* Refer to the [[Usage:PIN / PORT BESTIARY]] page for the relationships between Arduino pins and the ATmega ports.
+* Refer to the [[Usage#PIN / PORT BESTIARY]] page for the relationships between Arduino pins and the ATmega ports.
 * Decide which ports you are able to shut off.
 * In your main sketch, precede the <code>#include <EnableInterrupt.h></code> with <code>#define</code> statements that will prevent the variables and functions associated with the chosen ports from compiling, by inserting <code>#define EI_NOTPORTx</code> where <code>x</code> refers to the port you wish to eliminate.
 * For external interrupts, <code>#define EI_INTx</code> to prevent code from compiling for your chosen External interrupt pins.
@@ -85,6 +85,7 @@ Not Applicable.
 Here are some tests to demonstrate the amount of space saved by these optimizations. The Simple.ino example sketch was used with <code>ARDUINOPIN</code> defined as pin 10, and the code was compiled for the ATmega2560. Note that pin 10 is on Port B:
 
 <pre>
+Compile Simple.ino, no memory saving features enabled:
 Program:    6402 bytes (2.4% Full)
 (.text + .data + .bootloader)
 
