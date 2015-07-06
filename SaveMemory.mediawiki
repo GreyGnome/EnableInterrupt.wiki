@@ -20,10 +20,10 @@ If you need a single interrupt on a Port B pin, that's only 2 bytes (a single fu
 Additionally you may find that this library conficts with other libraries (the SoftSerial library is a case in point). You may find that disabling one or more ISRs in this library enables you to use it with a conflicting library.
 
 = Howto =
-* Refer to the [[Usage#PIN / PORT BESTIARY]] page for the relationships between Arduino pins and the ATmega ports.
-* Decide which ports you are able to shut off.
-* In your main sketch, precede the <code>#include <EnableInterrupt.h></code> with <code>#define</code> statements that will prevent the variables and functions associated with the chosen ports from compiling, by inserting <code>#define EI_NOTPORTx</code> where <code>x</code> refers to the port you wish to eliminate.
-* For external interrupts, <code>#define EI_INTx</code> to prevent code from compiling for your chosen External interrupt pins.
+* Refer to the [[Usage#PIN / PORT BESTIARY]] section for the relationships between Arduino pins and the ATmega ports.
+* Inventory your interrupt pins, and decide which ports you are able to shut off.
+* In your main sketch, precede the <code>#include <EnableInterrupt.h></code> with <code>#define</code> statements that will prevent the variables and functions associated with the chosen ports from compiling, by inserting <code>#define EI_NOTPORTx</code> where <code>x</code> refers to the port letter you wish to eliminate.
+* For external interrupts, <code>#define EI_INTx</code> to prevent code from compiling for your chosen External interrupt pins, where x refers to the External interrupt number.
 * You can also <code>#define EI_NOTEXTERNAL</code> if you are not using any External interrupts.
 * You can <code>#define EI_NOTPINCHANGE</code> if you are not using any Pin Change interrupts.
 See the example below.
@@ -44,7 +44,7 @@ This means I don't need to compile any code for Port C. Nor am I using External 
 #include <EnableInterrupt.h>
 </pre>
 
-Note that each port only uses 1 pin each. It would be better to put the 2 pins on a single pin. That is, move pin 8 for example to use pin 6 instead. Thus we would only be using port D, and it would be possible to define <code>EI_NOTPORTB</code> as well, and save another few bytes.
+Note that I am using only 1 interrupt pin on each port. If possible, it would be better to put the 2 pins on a single port. For example, move pin 8 to use pin 6 instead. Thus we would only be using port D, and we could define <code>EI_NOTPORTB</code> as well, and save another few bytes.
 
 = Directives List =
 These are the compiler directives available to you for the various processors. Check the [[Usage]] page to see which pins correspond to the <pre>INTx</pre> and <pre>PORTx</pre> designations:
