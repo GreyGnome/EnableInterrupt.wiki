@@ -88,7 +88,7 @@ You can assign a function to each of the pins upon which you want to enable inte
  enableInterrupt(11, myFunctionC, FALLING);
 When any of the myFunctionX (where X is A, B, or C) gets called, you know exactly which pin triggered the interrupt. But what if you want the ISRs to share a single function? There is a facility in the library to identify the most recent pin that triggered an interrupt. Set the following definition '''before''' including the EnableInterrupt.h file in your sketch:
  #define EI_ARDUINO_INTERRUPTED_PIN
-Then, the ATmega chip will set a variable with every interrupt, and you can query it to find which pin interrupted your sketch. The variable is <code>arduinoInterruptedPin</code> and it is of type uint8_t. Here's a short example:
+Then, the ATmega chip will set a variable with every interrupt, and you can query it to find which pin interrupted your sketch. The variable is <code>arduinoInterruptedPin</code> and it is of type uint8_t. See the test/example code in the examples/InterruptedPin[328|2560] directories. Here's a short example:
  #define EI_ARDUINO_INTERRUPTED_PIN
  #include <EnableInterrupt.h>
   
