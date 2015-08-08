@@ -52,7 +52,7 @@ If you are a C++ programmer and enjoy working with objects, see the OOSimple.ino
  or
  enableInterrupt(uint8_t interruptDesignator, void (*userFunction)(void), uint8_t mode);
 
-Enables interrupt on the selected pin.
+Enables interrupt on the selected pin. Example: <code>enableInterrupt(10, userFunction, RISING);</code>
 The arguments are:
 * '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that these are ''not'' strings, so when you use A0 for example, do not use quotes.
 * '''interruptDesignator'''- very much like a pin. See below.
@@ -80,6 +80,34 @@ pin with the same or a different function and mode.
 The arguments are:
 * '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that these are '''not''' strings, so when you use A0 for example, do not use quotes.
 * '''interruptDesignator'''- very much like a pin. See below.
+
+== Determine the Pin That Was Interrupted ==
+You can assign a function to each of the pins upon which you want to enable interrupts, like this:
+ enableInterrupt(9, myFunctionA, FALLING);
+ enableInterrupt(10, myFunctionB, FALLING);
+ enableInterrupt(11, myFunctionC, FALLING);
+When any of the myFunctionX (where X is A, B, or C) gets called, you know exactly which pin triggered the interrupt. But what if you want the ISRs to share a single function? There is a facility in the library to identify the most recent pin that triggered an interrupt. Set the following definition '''before''' including the EnableInterrupt.h file in your sketch:
+ #define EI_ARDUINO_INTERRUPTED_PIN
+Then, the ATmega chip will set a variable with every interrupt, and you can query it to find which pin interrupted your sketch. The variable is <code>arduinoInterruptedPin</code> and it is of type uint8_t. Here's a short example:
+ #define EI_ARDUINO_INTERRUPTED_PIN
+ #include <EnableInterrupt.h>
+  
+ volatile uint16_t interruptCountA=0; // The count will go back to 0 after hitting 65535.
+ volatile uint16_t interruptCountB=0; // The count will go back to 0 after hitting 65535.
+ 
+ void interruptFunctionA() {
+   switch (arduinoInterruptedPin) {
+     case 10:
+       interruptCountA++;
+       break;
+     case 11:
+       interruptCountB++;
+       break;
+   }
+ }
+Note that <code>arduinoInterruptedPin</code> is '''not''' marked volatile in the library, so the compiler is free to optimize it into a register. It may not be valid outside of an ISR.
+
+Again, note (and I keep saying this): Because of the lag between the triggering of an interrupt and the actual running of an ISR, if you have multiple signals coming in on a port and a pin Y changes after pin X has triggered an interrupt, you may get false information. I imagine this would be rare, but it could happen- especially in high-speed circuits. If speed is of the essence (sub-millisecond, say), make sure you are using external interrupts.
 
 == What is an '''InterruptDesignator'''? ==
 Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
@@ -261,7 +289,7 @@ All.
 
 == Details ==
 === Arduino Uno ===
-
+ATmega168/328-based boards.
 <pre>
 Interrupt Pins:
 Arduino	External                Arduino Pin Change      Arduino Pin Change

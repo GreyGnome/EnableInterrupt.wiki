@@ -26,6 +26,11 @@ Choose the pin you want to use for your signal; in this example I will choose 8.
 define a macro that points to the variable I want to watch in my code. For example:
 <pre>
 #define INTERRUPT_FLAG_PIN8 myvariable_pin8 // NOTICE: NO semicolon!!!
+Note that this variable is declared
+
+
+
+
 </pre>
 If I had chosen another pin, say A0, I would do this:
 <pre>
