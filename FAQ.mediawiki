@@ -1,0 +1,10 @@
+= FAQ =
+* '''The EnableInterrupt library does not work with <Insert name of other library here>'''
+** True, the library specifies the ISR's for all the Pin Change and External interrupt vectors.
+Other libraries need some of these interrupts and define all of them as well.
+To handle this, you can disable some of the ISRs in the Enable Interrupt library by turning off
+the conflicting ISRs. See the [[SaveMemory]] wiki page. You may actually need to modify the code
+in the other library to remove ISRs that you need to use with the EnableInterrupt library.
+* No really, the EnableInterrupt library does not work with the Software Serial library.
+** Don't use that library. Use Paul Stoffregen's AltSoftSerial library at.
+
