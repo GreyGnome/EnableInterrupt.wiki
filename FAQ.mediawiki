@@ -1,23 +1,22 @@
-= FAQ =
-* '''The EnableInterrupt library does not work with <Insert name of other library here>'''
+* '''The EnableInterrupt library does not work with *Insert name of other library here*'''
 ** True, the library specifies the ISR's for all the Pin Change and External interrupt vectors.
 Other libraries need some of these interrupts and define all of them as well.
 To handle this, you can disable some of the ISRs in the Enable Interrupt library by turning off
 the conflicting ISRs. See the [[SaveMemory]] wiki page. You may actually need to modify the code
 in the other library to remove ISRs that you need to use with the EnableInterrupt library.
-* No really, the EnableInterrupt library does not work with the Software Serial library.
+* '''No really, the EnableInterrupt library does not work with the Software Serial library.'''
 ** Don't use that library. Use Paul Stoffregen's AltSoftSerial library at https://github.com/PaulStoffregen/AltSoftSerial.
 The Software Serial library (include the NewSoftwareSerial library), for one thing, ties up
 your processor with delays; furthermore, those delays are within its ISR. The ISR reads in the
 bits- and it reads an entire byte (including delays) before returning! This is a horrible practice
 for an interrupt routine. The AltSoftSerial uses the ATmega's timer circuitry. It is much, much
 friendlier to the CPU and allows your main program to run at times between serial signal
-transitions- which is most of the time during a serial data transmission.
-** Yeah but what is the downside of the AltSoftSerial library? It uses one of the ATmega's timers.
-Other than that, I think its design is far superior.
+transitions- which is most of the time, during a serial data transmission.
+* '''Yeah but what is the downside of the AltSoftSerial library?'''
+** It uses one of the ATmega's timers. Other than that, I think its design is far superior.
 * '''I cannot include the EnableInterrupt library in my own library.'''
 * '''I cannot use the EnableInterrupt library with other code that uses the library.'''
-Yes, yes you can. First some background: As you know, the C/C++ compiler allows you to separate your
+** Yes, yes you can. First some background: As you know, the C/C++ compiler allows you to separate your
 code into multiple files (which includes libraries). For example, your main sketch calls `setup()` and
 `loop()`, right? There is code in the Arduino software system (that is, the IDE that you use to
 write and upload your sketch) that tells your Arduino processor that it needs to call `setup` and
@@ -49,8 +48,12 @@ your sketch), just place the `#include` directive; don't define the `LIBCALL_ENA
 Then for that one file only the compiler will create the Arduino code and it will then link all
 references to its functions as necessary. The compiler is no longer confused since there is only
 one set of compiled code for the library.
-* I want to use the EnableInterrupt library to interrupt on Analog signals.
-** Sorry, that's not supported by the Arduino's interrupt system.
-* I want to attach multiple function to a single pin.
+* '''I want to use the EnableInterrupt library to interrupt on Analog signals.'''
+** Sorry, that's not supported by the Arduino's interrupt system. Obviously, then, the library
+cannot do this. What you can do, however, is trigger an Analog-to-Digital conversion and the
+system will interrupt your sketch when it's done. Doing that is beyond the scope of this library.
+* '''I want to attach multiple function to a single pin.'''
 ** Sorry, only 1 function per pin. If you need to call multiple functions then just have your
-function call the other functions.
+function call other functions. Remember, however, not to spend too much time in the ISR. You
+should usually just set some flags and get out. This enables the CPU to respond to new interrupts
+as necessary.
