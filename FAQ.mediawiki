@@ -16,7 +16,8 @@ transitions- which is most of the time, during a serial data transmission.
 ** It uses one of the ATmega's timers. Other than that, I think its design is far superior.
 * '''I cannot include the EnableInterrupt library in my own library.'''
 * '''I cannot use the EnableInterrupt library with other code that uses the library.'''
-** Yes, yes you can. First some background: As you know, the C/C++ compiler allows you to separate your
+** Yes, yes you can.
+First some background: As you know, the C/C++ compiler allows you to separate your
 code into multiple files (which includes libraries). For example, your main sketch calls `setup()` and
 `loop()`, right? There is code in the Arduino software system (that is, the IDE that you use to
 write and upload your sketch) that tells your Arduino processor that it needs to call `setup` and
