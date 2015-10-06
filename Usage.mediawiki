@@ -1,12 +1,12 @@
 = Howto =
 == Fast Start ==
 Refer to the [https://github.com/GreyGnome/EnableInterrupt/blob/master/examples/Simple/Simple.ino <code>examples/Simple/Simple.ino</code>] sketch for an example of the library in use.
-Compare the instructions below to the code in that file.
+Compare the instructions below to the code in that file. The file is designed to be used with the ATmega328 chip; there are other examples for the other chips.
 
 To use the library:
 
-To attach an interrupt to your Arduino or 1284 Pin, calling your function "userFunc", and acting on
-the "mode", which is a change in the pin's state; either RISING or FALLING or CHANGE:
+To attach an interrupt to your Arduino (or 1284 or ATtiny) Pin, calling your function "userFunc", and acting on
+the "mode", which is a change in the pin's state; either RISING, FALLING, CHANGE, or (on External Interrupt pins ONLY), LOW:
 
 At the top of your sketch, include:
 
@@ -24,18 +24,21 @@ In <code>setup()</code>, include:
 
        enableInterrupt(pin,userFunc,mode)
 
-Pins that you can use are:
+Pins that you can use follow. See the PIN / PORT BESTIARY below for the complete lists of pins for
+each CPU type:
 
 * ATmega328- All, except pins 0 and 1 are not recommended and not tested.
 * ATmega2560- 10 - 15, 18 - 21, A8 - A15, SS, SCK, MOSI, MISO
 * Leonardo- 0, 1, 2, 3, 7, 8, 9, 10, 11, MISO, SCK, MOSI, SS (on 3rd party boards)
 * Mighty1284- All, except pins 0 and 1 are not recommended. This chip has not been tested.
+* ATtiny44/84- All, except "pin 11" (PB3) is not defined in the support files (pins_arduino.h). The library should work to support that pin but you must modify the pins_arduino.h to support it.
+* ATtiny45/85- All.
 
 That's it. For an example of this, see the aforementioned Simple.ino sketch. You can play
 with it- choose a supported pin on your Arduino, and connect a pushbutton switch to it.
 Put one terminal of the switch on Ground, the other on the pin, and observe the interrupts in action.
 Remember that switches are [http://www.allaboutcircuits.com/vol_4/chpt_4/4.html bouncy] so you will usually see
-a number interrupts for each switch press/release.
+a number of interrupts for each switch press/release.
 
 == Use With Objects ==
 If you are a C++ programmer and enjoy working with objects, see the OOSimple.ino sketch in the examples folder.
@@ -145,7 +148,31 @@ of interrupt and the PINCHANGEINTERRUPT scheme changes nothing. This means you c
 whole discussion for ATmega2560- or ATmega32U4-based Arduinos.
 
 == Saving Memory ==
-You can define various preprocessor directives to save a few bytes (both static RAM and Flash). See [[SaveMemory]].
+You can define various preprocessor directives to save a few bytes (both static RAM and Flash).
+See [[SaveMemory]].
+
+== Calling the Library from Other Libraries ==
+It is possible to include this library in another library and thus make its functionality available
+to it. However, there is one caveat: without taking special percautions you will see linker errors
+about multiply-defined functions.  You need to precede each one of the
+`#include` directives with `#define LIBCALL_ENABLEINTERRUPT` like this:
+<pre>
+#define LIBCALL_ENABLEINTERRUPT
+#include <EnableInterrupt.h>
+</pre>
+...except one. In one and only one file in your project (meaning, all the files collected together
+to make your program), do not include that `#define`. That will allow the functions and variables
+to be compiled. See the [[FAQ]] for more information.
+
+See the `SimpleWithLibrary.ino` sketch in the `examples` folder of the distribution for an example usage.
+
+== Conflicting ISRs with Other Libraries ==
+You may find that you want to use another library that defines some of the same ISRs that the
+EnableInterrupt library defines. The compiler will throw an error because you are trying to
+define the same function twice. There are a couple of ways to handle this: You can either edit the
+other library or the EnableInterrupt library to remove the redundant ISRs, or you can eliminate
+some of the ISRs from the EnableInterrupt library by using some compiler directives to prevent them
+from being compiled. See [[SaveMemory]] for information about how to do that.
 
 == HiSpeed Mode ==
 
@@ -174,7 +201,7 @@ external interrupt type, but it carries less overhead, offers an additional inte
 level, and includes other functionality such as interrupt priority. Such features are not
 covered by this library (only interrupt on HIGH).
 
-== External Interrupts ==
+=== External Interrupts ===
 There are a varying number of external interrupt pins on the different ATmega
 processors. The Uno supports only 2 and they are mapped to Arduino pins 2 and 3.
 The 644/1284 support 3. The 2560 supports 6 usable, and the Leonardo supports 5.
@@ -184,7 +211,7 @@ time your user function is running, you know exactly which pin interrupted at th
 time of the event, and how it changed. On the other hand, as mentioned there are a
 limited number of these pins.
 
-== Pin Change Interrupts ==
+=== Pin Change Interrupts ===
 Many of the interrupt pins on the ATmega processor used on all but the Arduino Due
 are "Pin Change Interrupt pins". This means that in the hardware, the pins '''only'''
 trigger on CHANGE, and a number of pins that share a "Port" share a single interrupt
@@ -276,12 +303,26 @@ a special purpose on the Arduino, their use in this library has not been tested.
  External       | 0-3 and 7
  Pin Change     | 8-11 and SCK, MOSI, MISO, SS (SS on 3rd party boards)
 
-=== Might1284 / ATmega644/1284(P) ===
+=== Mighty1284 / ATmega644/1284(P) ===
 
  Interrupt Type | Pins
  -------------- | --------------
  External       | 2 10 11
  Pin Change     | 2-23 and A0-A7
+
+=== ATtiny44/84 ===
+
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 8
+ Pin Change     | 0 - 10 (and 11 if you modify pins_arduino.h from the ATtiny support files)
+
+=== ATtiny45/85 ===
+
+ Interrupt Type | Pins
+ -------------- | --------------
+ External       | 2
+ Pin Change     | 0-5
 
 === Arduino Due ===
 
@@ -455,6 +496,74 @@ INT1 TX1 (D 11) PD3 |17    24| PC2 (D 18) TCK
      PWM (D 13) PD5 |19    22| PC0 (D 16) SDL
      PWM (D 14) PD6 |20    21| PD7 (D 15) PWM
                     +--------+
+</pre>
+
+=== ATtiny44/84 ===
+
+See https://github.com/damellis/attiny for the ATtiny support files. The README contains a link
+to a tutorial. See the examples directory for a sample sketch and a Makefile. NOTE: The sketch has
+been compile tested ONLY! Bug reports welcome, but I do not have any ATtiny chips at this time.
+
+<pre>
+The following External Interrupt is available on the ATtiny44/84:
+ATtiny                  
+  Pin*  PORT INT  ATtiny44/84 pin
+   8    PB2   0      5  
+
+The following Pin Change Interrupts are available on the ATtiny44/84:
+Arduino                                 Arduino
+  Pin*  PORT PCINT ATtiny44/84 pin        Pin*  PORT PCINT ATtiny44/84 pin
+   0     PA0   0        13                 5    PA5    5         8
+   1     PA1   1        12                 6    PA6    6         7
+   2     PA2   2        11                 7    PA7    7         6
+   3     PA3   3        10                 8    PB2   10         5
+   4     PA4   4         9                 9    PB1    9         3
+                                          10    PB0    8         2
+                                          11    PB3   11         4
+
+The following pin numbering scheme is assumed:
+
+                          +-\/-+
+                    VCC  1|    |14  GND
+            (D 10)  PB0  2|    |13  PA0  (D  0) == AREF
+            (D  9)  PB1  3|    |12  PA1  (D  1)
+                    PB3  4|    |11  PA2  (D  2)
+ PWM  INT0  (D  8)  PB2  5|    |10  PA3  (D  3)
+ PWM        (D  7)  PA7  6|    |9   PA4  (D  4)
+ PWM        (D  6)  PA6  7|    |8   PA5  (D  5)        PWM
+                          +----+
+
+</pre>
+
+=== ATtiny45/85 ===
+
+See https://github.com/damellis/attiny for the ATtiny support files. The README contains a link
+to a tutorial. See the examples directory for a sample sketch and a Makefile. NOTE: The sketch has
+been compile tested ONLY! Bug reports welcome, but I do not have any ATtiny chips at this time.
+
+<pre>
+The following External Interrupt is available on the ATtiny45/85:
+ATtiny                  
+  Pin*  PORT INT  ATtiny45/85 pin
+   2    PB2   0      7  
+
+The following Pin Change Interrupts are available on the ATmega45/85:
+Arduino(tiny)                          Arduino(tiny)
+  Pin*  PORT PCINT ATmega45/85 pin    Pin*  PORT PCINT ATmega45/85 pin
+   0     PB0   0        5                  3    PB3   3         2
+   1     PB1   1        6                  4    PB4   4         3
+   2     PB2   2        7                  5    PB5   5         1
+
+
+The following pin numbering scheme is assumed:
+
+             +-\/-+
+ (D 5) PB5  1|    |8  Vcc
+ (D 3) PB3  2|    |7  PB2 (D 2) (INT0)
+ (D 4) PB4  3|    |6  PB1 (D 1)
+       GND  4|    |5  PB0 (D 0)
+             +----+
+
 </pre>
 
 = LICENSE =
