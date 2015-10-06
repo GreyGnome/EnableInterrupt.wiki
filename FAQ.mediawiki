@@ -18,12 +18,12 @@ transitions- which is most of the time, during a serial data transmission.
 * '''I cannot use the EnableInterrupt library with other code that uses the library.'''
 ** Yes, yes you can.
 First some background: As you know, the C/C++ compiler allows you to separate your
-code into multiple files (which includes libraries). For example, your main sketch calls `setup()` and
-`loop()`, right? There is code in the Arduino software system (that is, the IDE that you use to
-write and upload your sketch) that tells your Arduino processor that it needs to call `setup` and
-`loop`, which you will define in your sketch. But the calling code is in a different place
+code into multiple files (which includes libraries). For example, your main sketch calls <code>setup()</code> and
+<code>loop()</code>, right? There is code in the Arduino software system (that is, the IDE that you use to
+write and upload your sketch) that tells your Arduino processor that it needs to call <code>setup</code> and
+<code>loop</code>, which you will define in your sketch. But the calling code is in a different place
 than your sketch, obviously (on my computer it's in the file
-`/usr/share/arduino/hardware/arduino/cores/arduino/main.cpp`).  Since the multiple files are
+<code>/usr/share/arduino/hardware/arduino/cores/arduino/main.cpp</code>).  Since the multiple files are
 coded separately, they will be compiled separately. Before the Arduino IDE sends your
 program to the Arduino it then links all the needed files together.
 
@@ -33,7 +33,7 @@ already been created. It complains because it would be an error to create anothe
 to choose which function to really run?
  
 It seems counterintuitive to compile the library's code twice; it makes no sense to us. Indeed,
-I have tried the `--read-my-mind` switch on the compiler. It says,
+I have tried the <code>--read-my-mind</code> switch on the compiler. It says,
 <pre>
 gcc: error: unrecognized command line option ‘--read-my-mind’
 </pre>
@@ -43,9 +43,9 @@ Therefore, you must insert
 <pre>
 #define LIBCALL_ENABLEINTERRUPT
 </pre>
-in front of every `#include <EnableInterrupt.h>` in every one of the files in which you want to
+in front of every <code>#include <EnableInterrupt.h></code> in every one of the files in which you want to
 use EnableInterrupt library functionality- *except one*. In that file (often but not necessarily
-your sketch), just place the `#include` directive; don't define the `LIBCALL_ENABLEINTERRUPT`.
+your sketch), just place the <code>#include</code> directive; don't define the <code>LIBCALL_ENABLEINTERRUPT</code>`
 Then for that one file only the compiler will create the Arduino code and it will then link all
 references to its functions as necessary. The compiler is no longer confused since there is only
 one set of compiled code for the library.
