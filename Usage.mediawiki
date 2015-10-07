@@ -32,7 +32,7 @@ each CPU type:
 * Leonardo- 0, 1, 2, 3, 7, 8, 9, 10, 11, MISO, SCK, MOSI, SS (on 3rd party boards)
 * Mighty1284- All, except pins 0 and 1 are not recommended. This chip has not been tested.
 * ATtiny44/84- All, except "pin 11" (PB3) is not defined in the support files (pins_arduino.h). The library should work to support that pin but you must modify the pins_arduino.h to support it.
-* ATtiny45/85- All.
+* ATtiny45/85- All (note that Gemma uses 3 pins for RESET, XTAL1, and XTAL2).
 
 That's it. For an example of this, see the aforementioned Simple.ino sketch. You can play
 with it- choose a supported pin on your Arduino, and connect a pushbutton switch to it.
@@ -272,6 +272,12 @@ considering the advantage of the clock speed increase.
 Furthermore, the Due supports nested interrupts but as the EnableInterrupt library is
 presenting a singular interrupt model, they are not supported at this time (perhaps in the
 future, time and interest permitting).
+
+= Gemma Notes = 
+The Arduino Gemma is based on the ATtiny85. For portability, I did not use the Gemma as the
+basis for ATtiny45/85 testing, rather, I used DA Mellis' work as mentioned elsewhere.
+However, the Gemma's pins_arduino.h is the same as a generic ATtiny45/85 so it should work
+without issue. Let me know if you encounter any bugs.
 
 = PIN / PORT BESTIARY =
 
