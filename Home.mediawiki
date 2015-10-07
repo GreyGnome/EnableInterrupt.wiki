@@ -6,7 +6,8 @@ boards, like the mini), Due, Leonardo (and other ATmega32u4-based boards, like t
 Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK). Also
 with limited support are the non-Arduino 644/1284 processor, based on the Mighty 1284
 project and files (see https://github.com/maniacbug/mighty-1284p) and the ATtiny 44/84
-and 45/85 processors (based on DA Mellis' work at https://github.com/damellis/attiny).
+and 45/85 processors (based on DA Mellis' work at https://github.com/damellis/attiny, but
+the library should work with the Gemma too).
 
 The library enables you to assign an interrupt to pins on your chip that support them,
 and presents a common interface to all supported chips. This means that on
