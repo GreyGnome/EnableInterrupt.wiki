@@ -2,9 +2,10 @@
 
 The EnableInterrupt library is a new Arduino interrupt library, designed for
 all versions of the Arduino- at this writing, the Uno (and other ATmega328p-based
-boards, like the mini), Due, Leonardo (and other ATmega32u4-based boards, like the
-Micro), and Mega2560 (and other ATmega2560-based boards, like the MegaADK). Also
-with limited support are the non-Arduino 644/1284 processor, based on the Mighty 1284
+boards, like the mini), Leonardo (and other ATmega32u4-based boards, like the
+Micro), the Mega2560 (and other ATmega2560-based boards, like the MegaADK), and the SAM
+cpu based boards Due and Zero (see the [[Usage]] wiki page for information on these).
+Also with limited support are the non-Arduino 644/1284 processor, based on the Mighty 1284
 project and files (see https://github.com/maniacbug/mighty-1284p) and the ATtiny 44/84
 and 45/85 processors (based on DA Mellis' work at https://github.com/damellis/attiny, but
 the library should work with the Gemma too).
@@ -13,7 +14,7 @@ The library enables you to assign an interrupt to pins on your chip that support
 and presents a common interface to all supported chips. This means that on
 the Arduino Uno and Mega you don't give it an interrupt number, as per
 [http://arduino.cc/en/Reference/attachInterrupt attachInterrupt]. Rather, your
-first argument is the pin number of a pin that's supported on that chip (see the
+first argument is the pin number *of a pin that's supported on that chip* (see the
 [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#pin--port-bestiary bestiary]
 on the [[Usage]] wiki page).
 
@@ -26,9 +27,7 @@ of the library in action. Make sure to read the [[FAQ]] page as well.
 
 '''Make sure to read the [https://github.com/GreyGnome/EnableInterrupt/wiki/Usage#important-interrupt-types Important: Interrupt Types] wiki page.'''
 
-'''CAUTION: As we are dealing with an embedded processor with a small amount of memory, little
-error-checking is performed (such as checking to ensure that you are using a supported pin).
-Caveat Programmer.'''
+'''CAUTION: As we are dealing with an embedded processor with a small amount of memory, little error-checking is performed (such as checking to ensure that you are using a supported pin).  Caveat Programmer.'''
 
 = Interrupts =
 == Description ==

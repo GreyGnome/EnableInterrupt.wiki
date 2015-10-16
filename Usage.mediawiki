@@ -33,6 +33,8 @@ each CPU type:
 * Mighty1284- All, except pins 0 and 1 are not recommended. This chip has not been tested.
 * ATtiny44/84- All, except "pin 11" (PB3) is not defined in the support files (pins_arduino.h). The library should work to support that pin but you must modify the pins_arduino.h to support it.
 * ATtiny45/85- All (note that Gemma uses 3 pins for RESET, XTAL1, and XTAL2).
+* Due- All
+* Zero- All except pin 4.
 
 That's it. For an example of this, see the aforementioned Simple.ino sketch. You can play
 with it- choose a supported pin on your Arduino, and connect a pushbutton switch to it.
@@ -60,12 +62,12 @@ The arguments are:
 * '''pinNumber''' - The number of the Arduino pin, such as 3, or A0, or SCK. Note that these are ''not'' strings, so when you use A0 for example, do not use quotes.
 * '''interruptDesignator'''- very much like a pin. See below.
 * '''userFunction''' - The name of the function you want the interrupt to run. Do not use a pointer here, just give it the name of your function. See the example code in the Examples directory.
-* '''mode''' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins, the modes supported are the same, plus LOW. For the Due board, the modes are the same as the External Interrupts, plus HIGH. Again, these are not strings- just type them in verbatim, they are derived into a proper value by the compiler.
+* '''mode''' - What kind of signal you want the interrupt to interrupt on. For Pin Change Interrupt pins, the modes supported are RISING, FALLING, or CHANGE. For External Interrupt pins, the modes supported are the same, plus LOW. For the Due and Zero boards, the modes are the same as the External Interrupts, plus HIGH. Again, these are not strings- just type them in verbatim, they are derived into a proper value by the compiler.
 ** '''RISING''' - The signal went from "0", or zero volts, to "1", or 5 volts.
 ** '''FALLING''' - The signal went from "1" to "0".
 ** '''CHANGE''' - The signal either rose or fell.
-** '''HIGH''' - The signal is at a high level. '''Due only'''
-** '''LOW'''' - The signal is at a low level. '''Due and External Interrupt pins only'''
+** '''HIGH''' - The signal is at a high level. '''Due and Zero only'''
+** '''LOW'''' - The signal is at a low level. '''Due, Zero, and External Interrupt pins only'''
 
 Each pin supports only 1 function and 1 mode at a time.
 
@@ -155,16 +157,18 @@ See [[SaveMemory]].
 It is possible to include this library in another library and thus make its functionality available
 to it. However, there is one caveat: without taking special percautions you will see linker errors
 about multiply-defined functions.  You need to precede each one of the
-`#include` directives with `#define LIBCALL_ENABLEINTERRUPT` like this:
+<code>#include</code> directives with <code>#define LIBCALL_ENABLEINTERRUPT</code> like this:
 <pre>
 #define LIBCALL_ENABLEINTERRUPT
 #include <EnableInterrupt.h>
 </pre>
 ...except one. In one and only one file in your project (meaning, all the files collected together
-to make your program), do not include that `#define`. That will allow the functions and variables
-to be compiled. See the [[FAQ]] for more information.
+to make your program), do not include that <code>#define</code>. That will allow the functions and variables
+to be compiled. Note that you must <code>#include</code> the library in your main sketch so that
+the Arduino system will add its path to the list of files to be compiled with your program, even
+if your main sketch doesn't set up any interrupts. See the [[FAQ]] for more information.
 
-See the `SimpleWithLibrary.ino` sketch in the `examples` folder of the distribution for an example usage.
+See the <code>SimpleWithLibrary.ino</code> sketch in the <code>examples</code> folder of the distribution for an example usage.
 
 == Conflicting ISRs with Other Libraries ==
 You may find that you want to use another library that defines some of the same ISRs that the
@@ -195,11 +199,11 @@ interrupts: “external”, and “pin change”. For the list of available inte
 interrupt types, see the
 PORT / PIN BESTIARY, below.
 
-The Due only has a single type of interrupt, but it is superior to the ATmega chip's
+The Due and Zero only have a single type of interrupt, but it is superior to the ATmega chip's
 interrupt system in every significant way. This interrupt is somewhat analagous to the
 external interrupt type, but it carries less overhead, offers an additional interrupt on HIGH
-level, and includes other functionality such as interrupt priority. Such features are not
-covered by this library (only interrupt on HIGH).
+level, and includes other functionality such as interrupt priority. However, the only additional
+feature covered by this library is interrupt on HIGH.
 
 === External Interrupts ===
 There are a varying number of external interrupt pins on the different ATmega
@@ -254,30 +258,33 @@ pins. On the Leonardo there are 7 pin change interrupt pins in addition to the
 5 external interrupt pins. See PIN BESTIARY below for the pin numbers and other
 details.
 
-== Due Interrupts ==
-The Arduino Due with its ARM CPU is a wholly different beast than the ATmega series
-of chips. Not only is it a 32 bit processor (vs. 8 on the ATmega), and its clock runs
-at 84 MHz, but its interrupt system is superior to that on the ATmega chips, even
-compared to External interrupts. This is because the Due's CPU stores the CPU register state
-automatically via hardware. On the ATmega chips the compiler must create a preamble and
-postamble in software to save all the registers that are in use by your sketch, using
-push and pop instructions..  To push the required registers is on the order of 17 instructions,
-and as each push and pop is 2 cycles long, your ISR is going to be ''at least'' 4.2 microseconds
-long (17 * 2 * 62.5 nanos, doubled again because we have both a pre- and post-amble).
+== Due and Zero Interrupts ==
+The Arduino Due and Zero with their ARM CPUs are a different beast than the ATmega series
+of chips. Not only are they 32 bit processors (vs. 8 on the ATmega), and their clocks run
+at a much higher speed, but their interrupt systems are superior to that on the ATmega chips, even
+compared to External interrupts.
 
-The Due's CPU needs to perform none of these pushes and pops- it saves the CPU state for you
-in hardware, thereby shortening the duration of an ISR by 4.2 microseconds before even
-considering the advantage of the clock speed increase.
+This means that the EnableInterrupt library's work on the Due and Zero is trivial: if
+called on those platforms, we simply create a macro that converts the form of enableInterrupt()
+and disableInterrupt() to attachInterrupt()/detachInterrupt().
 
-Furthermore, the Due supports nested interrupts but as the EnableInterrupt library is
-presenting a singular interrupt model, they are not supported at this time (perhaps in the
-future, time and interest permitting).
+Since that's all it does, the ONLY advantage the EnableInterrupt library offers is as
+a consistent API across the chip families. If you are not interested in this then don't use
+the EnableInterrupt library.
+
+The EnableInterrupt library was designed to present a single API for interrupts to all
+the Arduino processors. Issues with interrupts have traditionally been caused by the varying and
+complicated pin interrupt schemes of the ATmega line of processors. The SAM processors
+on the Due and Zero present a more straightforward interrupt design. They already do what the
+EnableInterrupt library is trying to present: To enable an interrupt on any capable pin, simply
+set up that pin with the type of interrupt you want, no conversion to an "Interrupt Number" (see the
+attachInterrupt() docs).
 
 = Gemma Notes = 
 The Arduino Gemma is based on the ATtiny85. For portability, I did not use the Gemma as the
 basis for ATtiny45/85 testing, rather, I used DA Mellis' work as mentioned elsewhere.
 However, the Gemma's pins_arduino.h is the same as a generic ATtiny45/85 so it should work
-without issue. Let me know if you encounter any bugs.
+without issue. Please open an Issue on the Github site if you find any bugs.
 
 = PIN / PORT BESTIARY =
 
@@ -333,6 +340,10 @@ a special purpose on the Arduino, their use in this library has not been tested.
 === Arduino Due ===
 
 All.
+
+=== Arduino Zero ===
+
+All except 4.
 
 == Details ==
 === Arduino Uno ===
