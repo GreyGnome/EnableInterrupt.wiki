@@ -114,6 +114,13 @@ Note that <code>arduinoInterruptedPin</code> is '''not''' marked volatile in the
 
 Again, note (and I keep saying this): Because of the lag between the triggering of an interrupt and the actual running of an ISR, if you have multiple signals coming in on a port and a pin Y changes after pin X has triggered an interrupt, you may get false information. I imagine this would be rare, but it could happen- especially in high-speed circuits. If speed is of the essence (sub-millisecond, say), make sure you are using external interrupts.
 
+== Determine the Interrupted Pin's State ==
+You can set the interrupt on a port to take place on rising, or falling, or both directions of signals (also low or high, depending on the type of chip). If you want to trigger on both directions, how do you know which way the signal changed that triggered the interrupt? The EnableInterrupt library provides a variable <code>arduinoPinState</code> which is updated early in the ISR code and should provide a fairly accurate indication.
+
+This variable is provided when you use the <code>#define EI_ARDUINO_INTERRUPTED_PIN</code> functionality. As above, set the definition '''before''' including the EnableInterrupt.h file in your sketch.
+
+The value of the variable is either 0 or some power of two (i.e., 2, 4, 8). 0 means that the pin changed from high to low signal. Other than 0 means the pin went from a low signal level to high.
+
 == What is an '''InterruptDesignator'''? ==
 Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
 You perform a bitwise "or" with the pin number and PINCHANGEINTERRUPT
