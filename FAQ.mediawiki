@@ -65,9 +65,7 @@ function call other functions. Remember, however, not to spend too much time in 
 should usually just set some flags and get out. This enables the CPU to respond to new interrupts
 as necessary.
 = If I #include the EnableInterrupt Library in My Library File, Why Do I Have to #include the EnableInterrupt Library in My Sketch? =
-The Arduino software will not include the EnableInterrupt library's path in the list of included
-compile directories unless it's included in the main sketch. So you need to <code>#include</code> it,
-even if there is no code in the sketch that uses the library.
+With Arduino IDE 1.6.6 and newer, you don't. Older IDE versions are less good at resolving dependencies of libraries. With those versions it was necessary to add <code>#include</code> directives for dependencies of libraries in the sketch so that their path would be added to the list of included compile directories.
 = Can I use this library with the ESP8266? =
 No it will not work, but never fear - it's not necessary. On the ESP8266, pin interrupts are supported through the <code>attachInterrupt</code> and <code>detachInterrupt</code> functions. Interrupts may be attached to any GPIO pin, except GPIO16. Standard Arduino interrupt types are supported: <code>CHANGE</code>, <code>RISING</code>, <code>FALLING</code>. See http://esp8266.github.io/Arduino/versions/2.1.0-rc2/doc/reference.html
 
