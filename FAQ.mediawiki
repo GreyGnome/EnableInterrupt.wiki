@@ -11,7 +11,7 @@ your processor with delays; furthermore, those delays are within its ISR. The IS
 bits off the line, reading an entire byte (including delays) before returning! This is a horrible
 practice for an interrupt routine. The AltSoftSerial uses the ATmega's timer circuitry. It is
 much, much friendlier to the CPU and allows your main program to run at the time between serial signal
-transitions- which is most of the time, during a serial data transmission.
+transitions, which is most of the time during a serial data transmission.
 = Yeah but what is the downside of the AltSoftSerial library? =
 It uses one of the ATmega's timers. Other than that, I think its design is far superior... Far superior.
 = I cannot include the EnableInterrupt library in my own library. =
@@ -31,29 +31,29 @@ Now, by default if you use the EnableInterrupt library in multiple files, then w
 software gets to linking them, it discovers that certain functions (specifically the ISRs) have
 already been created. It complains because it would be an error to create another one; how is it
 to choose which function to really run?
- 
+
 It seems counterintuitive to compile the library's code twice; it makes no sense to us. Indeed,
 I have tried the <code>--read-my-mind</code> switch on the compiler. It says,
 <pre>
 gcc: error: unrecognized command line option ‘--read-my-mind’
 </pre>
-Drat; it doesn't work :-) . The compiler doesn't know that it makes no sense to compile code twice-
+Drat; it doesn't work :-) . The compiler doesn't know that it makes no sense to compile code twice -
 it simply does what it's told. So, we have to be careful to tell the compiler *exactly* what to do.
 Therefore, you must insert
 <pre>
 #define LIBCALL_ENABLEINTERRUPT
 </pre>
 in front of every <code>#include <EnableInterrupt.h></code> in every one of the files in which you want to
-use EnableInterrupt library functionality- *except one*. In that file (often but not necessarily
+use EnableInterrupt library functionality - *except one*. In that file (often but not necessarily
 your sketch), just place the <code>#include</code> directive; don't define the <code>LIBCALL_ENABLEINTERRUPT</code>.
-Then for that one file only the compiler will create the Arduino code and it will then link all
+Then, for that one file only, the compiler will create the Arduino code and it will then link all
 references to its functions as necessary. The compiler is no longer confused since there is only
 one set of compiled code for the library.
 = I want to use the EnableInterrupt library to interrupt on Analog signals. =
 Sorry, that's not supported by the Arduino's interrupt system. Obviously, then, the library
 cannot do this. What you can do, however, is trigger an Analog-to-Digital conversion and the
 system will interrupt your sketch when it's done. Doing that is beyond the scope of this library.
-Don't get confused, however! The analog read function is just another feature available on certain pins. Just
+Don't get confused, however! The <code>analogRead</code> function is just another feature available on certain pins. Just
 as you can use a pin for input OR output, or some have UARTs attached to them, some are used for I2C,
 some for SPI, etc.... the beauty of the state of the art in MCUs is that not only are they cheap,
 they're incredibly adaptable. Don't let the fact that some pins are called "analog pins" confuse
@@ -69,6 +69,6 @@ The Arduino software will not include the EnableInterrupt library's path in the 
 compile directories unless it's included in the main sketch. So you need to <code>#include</code> it,
 even if there is no code in the sketch that uses the library.
 = Can I use this library with the ESP8266? =
-No it will not work, but never fear- it's not necessary. On the ESP8266, pin interrupts are supported through the attachInterrupt and detachInterrupt functions. Interrupts may be attached to any GPIO pin, except GPIO16. Standard Arduino interrupt types are supported: CHANGE, RISING, FALLING. See http://esp8266.github.io/Arduino/versions/2.1.0-rc2/doc/reference.html
+No it will not work, but never fear - it's not necessary. On the ESP8266, pin interrupts are supported through the <code>attachInterrupt</code> and <code>detachInterrupt</code> functions. Interrupts may be attached to any GPIO pin, except GPIO16. Standard Arduino interrupt types are supported: <code>CHANGE</code>, <code>RISING</code>, <code>FALLING</code>. See http://esp8266.github.io/Arduino/versions/2.1.0-rc2/doc/reference.html
 
-The purpose of this library is to enable the ATMega-series, with their peculiar grouping of pins, to work seamlessly like attachInterrupt. "Seamlessly" meaning: If pin 1 interrupts, your sketch's pin 1 interrupt handler will be called.
+The purpose of this library is to enable the ATmega-series, with their peculiar grouping of pins, to work seamlessly like <code>attachInterrupt</code>. "Seamlessly" meaning: If pin 1 interrupts, your sketch's pin 1 interrupt handler will be called.
