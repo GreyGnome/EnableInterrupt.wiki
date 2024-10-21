@@ -121,7 +121,7 @@ This variable is provided when you use the <code>#define EI_ARDUINO_INTERRUPTED_
 
 The value of the variable is either 0 or some power of two (i.e., 2, 4, 8). 0 means that the pin changed from high to low signal. Other than 0 means the pin went from a low signal level to high.
 
-== What is an '''InterruptDesignator'''? ==
+== What is an InterruptDesignator? ==
 Essentially this is an Arduino pin, with a small bit of additional functionality, which is:
 You perform a bitwise "or" with the pin number and PINCHANGEINTERRUPT
 to specify that you want to use a Pin Change Interrupt type of interrupt on those pins that
